@@ -11,6 +11,13 @@ class JadwalAdmin extends BaseController
     protected $m_jadwal;
     protected $m_instruktur;
 
+    protected $lokasiLabels = [
+        'palembang'       => 'Palembang',
+        'bangka_belitung' => 'Bangka Belitung',
+        'jambi'           => 'Jambi',
+        'bengkulu'        => 'Bengkulu',
+    ];
+
     public function __construct()
     {
         $this->m_jadwal = new JadwalModel();
@@ -48,6 +55,9 @@ class JadwalAdmin extends BaseController
                 $jamMulai = date('H:i', strtotime($key['jam_mulai']));
                 $jamSelesai = date('H:i', strtotime($key['jam_selesai']));
 
+                $lokasiKey = InstrukturModel::normalizeLokasi($key['lokasi'] ?? '');
+                $lokasiLabel = $this->lokasiLabels[$lokasiKey] ?? ($key['lokasi'] ?: '-');
+
                 $output[] = array(
                     'col1' => "<div class='text-center'>" . $nomor++ . "</div>",
                     'col2' => "<div>
@@ -55,7 +65,7 @@ class JadwalAdmin extends BaseController
                                 <small class='text-muted'><i class='fa fa-clock'></i> {$jamMulai} - {$jamSelesai}</small>
                               </div>",
                     'col3' => "<div>
-                                <h6 class='mb-0'>{$key['lokasi']}</h6>
+                                <h6 class='mb-0'><i class='fa fa-map-marker-alt'></i> {$lokasiLabel}</h6>
                                 <small class='text-muted'>" . ($key['keterangan'] ?: '-') . "</small>
                               </div>",
                     'col4' => "<div>
@@ -81,11 +91,14 @@ class JadwalAdmin extends BaseController
             $csrfToken = csrf_token();
             $csrfHash = csrf_hash();
 
-            // Get instruktur list
-            $instruktur = $this->m_instruktur->where('status', 'aktif')->findAll();
+            // Get instruktur list (dengan lokasi untuk filter)
+            $instruktur = $this->m_instruktur->where('status', 'aktif')
+                ->orderBy('nama_lengkap', 'ASC')
+                ->findAll();
             $instrukturOptions = '';
             foreach ($instruktur as $ins) {
-                $instrukturOptions .= "<option value='{$ins['id']}'>{$ins['nama_lengkap']}</option>";
+                $lokasiIns = InstrukturModel::normalizeLokasi($ins['lokasi_pelatihan'] ?? '');
+                $instrukturOptions .= "<option value='{$ins['id']}' data-lokasi='{$lokasiIns}'>{$ins['nama_lengkap']}</option>";
             }
 
             $ret = "<div class='card-header'>
@@ -114,11 +127,26 @@ class JadwalAdmin extends BaseController
                                 </div>
                                 <div class='col-6'>
                                     <div class='form-group'>
+                                        <label for='lokasi'><b>Lokasi:</b> <span class='text-danger'>*</span></label>
+                                        <select name='lokasi' id='lokasi' class='form-control' required>
+                                            <option value='' disabled selected>-- Pilih Lokasi --</option>
+                                            <option value='palembang'>Palembang</option>
+                                            <option value='bangka_belitung'>Bangka Belitung</option>
+                                            <option value='jambi'>Jambi</option>
+                                            <option value='bengkulu'>Bengkulu</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='row'>
+                                <div class='col-12'>
+                                    <div class='form-group'>
                                         <label for='instruktur_id'><b>Instruktur:</b> <span class='text-danger'>*</span></label>
-                                        <select name='instruktur_id' id='instruktur_id' class='form-control' required>
-                                            <option value='' disabled selected>-- Pilih Instruktur --</option>
+                                        <select name='instruktur_id' id='instruktur_id' class='form-control' required disabled>
+                                            <option value='' disabled selected>-- Pilih Lokasi terlebih dahulu --</option>
                                             {$instrukturOptions}
                                         </select>
+                                        <small class='text-muted'>Hanya instruktur pada lokasi yang dipilih yang dapat di-mapping ke jadwal ini.</small>
                                     </div>
                                 </div>
                             </div>
@@ -133,14 +161,6 @@ class JadwalAdmin extends BaseController
                                     <div class='form-group'>
                                         <label for='jam_selesai'><b>Jam Selesai:</b> <span class='text-danger'>*</span></label>
                                         <input type='time' class='form-control' id='jam_selesai' name='jam_selesai' required>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class='row'>
-                                <div class='col-12'>
-                                    <div class='form-group'>
-                                        <label for='lokasi'><b>Lokasi:</b> <span class='text-danger'>*</span></label>
-                                        <input type='text' class='form-control' id='lokasi' name='lokasi' placeholder='Contoh: Lapangan A, Gedung Olahraga' required>
                                     </div>
                                 </div>
                             </div>
@@ -173,6 +193,43 @@ class JadwalAdmin extends BaseController
                             $('#formData').addClass('d-none').html('');
                             $('#viewData').removeClass('d-none');
                         });
+
+                        function filterInstrukturByLokasi(keepSelection) {
+                            var lokasi = $('#lokasi').val();
+                            var insSelect = $('#instruktur_id');
+                            var current = keepSelection ? insSelect.val() : '';
+                            var matchCurrent = false;
+
+                            if (!lokasi) {
+                                insSelect.prop('disabled', true);
+                                insSelect.find('option').each(function() {
+                                    if ($(this).val() !== '') {
+                                        $(this).prop('hidden', true).prop('disabled', true);
+                                    }
+                                });
+                                insSelect.val('');
+                                return;
+                            }
+
+                            insSelect.prop('disabled', false);
+                            insSelect.find('option').each(function() {
+                                if ($(this).val() === '') return;
+                                if ($(this).attr('data-lokasi') === lokasi) {
+                                    $(this).prop('hidden', false).prop('disabled', false);
+                                    if ($(this).val() === current) matchCurrent = true;
+                                } else {
+                                    $(this).prop('hidden', true).prop('disabled', true);
+                                }
+                            });
+
+                            if (!matchCurrent) {
+                                insSelect.val('');
+                            }
+                        }
+
+                        $('#lokasi').on('change', function() {
+                            filterInstrukturByLokasi(false);
+                        });
                     </script>";
 
             return $this->response->setBody($ret);
@@ -187,16 +244,20 @@ class JadwalAdmin extends BaseController
             $hari           = $this->request->getPost('hari');
             $jam_mulai      = $this->request->getPost('jam_mulai');
             $jam_selesai    = $this->request->getPost('jam_selesai');
-            $lokasi         = $this->request->getPost('lokasi');
+            $lokasi         = InstrukturModel::normalizeLokasi($this->request->getPost('lokasi'));
             $keterangan     = $this->request->getPost('keterangan');
             $instruktur_id  = $this->request->getPost('instruktur_id');
             $status         = $this->request->getPost('status');
+
+            if (!$this->isInstrukturInLokasi($instruktur_id, $lokasi)) {
+                return $this->response->setJSON(['gagal' => true, 'message' => 'Instruktur yang dipilih tidak berada di lokasi tersebut']);
+            }
 
             $data = [
                 'hari'          => $hari,
                 'jam_mulai'     => $jam_mulai,
                 'jam_selesai'   => $jam_selesai,
-                'lokasi'        => strtoupper($lokasi),
+                'lokasi'        => $lokasi,
                 'keterangan'    => $keterangan,
                 'instruktur_id' => $instruktur_id,
                 'status'        => $status,
@@ -233,7 +294,7 @@ class JadwalAdmin extends BaseController
             $hari           = $this->request->getPost('hari');
             $jam_mulai      = $this->request->getPost('jam_mulai');
             $jam_selesai    = $this->request->getPost('jam_selesai');
-            $lokasi         = $this->request->getPost('lokasi');
+            $lokasi         = InstrukturModel::normalizeLokasi($this->request->getPost('lokasi'));
             $keterangan     = $this->request->getPost('keterangan');
             $instruktur_id  = $this->request->getPost('instruktur_id');
             $status         = $this->request->getPost('status');
@@ -248,11 +309,15 @@ class JadwalAdmin extends BaseController
                 return $this->response->setJSON(['gagal' => true, 'message' => 'Data jadwal tidak ditemukan']);
             }
 
+            if (!$this->isInstrukturInLokasi($instruktur_id, $lokasi)) {
+                return $this->response->setJSON(['gagal' => true, 'message' => 'Instruktur yang dipilih tidak berada di lokasi tersebut']);
+            }
+
             $data = [
                 'hari'          => $hari,
                 'jam_mulai'     => $jam_mulai,
                 'jam_selesai'   => $jam_selesai,
-                'lokasi'        => strtoupper($lokasi),
+                'lokasi'        => $lokasi,
                 'keterangan'    => $keterangan,
                 'instruktur_id' => $instruktur_id,
                 'status'        => $status,
@@ -321,5 +386,23 @@ class JadwalAdmin extends BaseController
         } else {
             exit('Request Error');
         }
+    }
+
+    /**
+     * Pastikan instruktur yang dipilih benar-benar berada di lokasi jadwal.
+     */
+    private function isInstrukturInLokasi($instrukturId, string $lokasi): bool
+    {
+        if (empty($instrukturId) || $lokasi === '') {
+            return false;
+        }
+
+        $instruktur = $this->m_instruktur->find($instrukturId);
+
+        if (!$instruktur) {
+            return false;
+        }
+
+        return InstrukturModel::normalizeLokasi($instruktur['lokasi_pelatihan'] ?? '') === $lokasi;
     }
 }

@@ -14,7 +14,15 @@ class PesertaFilter implements FilterInterface
 
         // Cek apakah peserta sudah login
         if (!$session->get('peserta_logged_in')) {
-            return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
+            if ($request->isAJAX()) {
+                return service('response')->setStatusCode(401)->setJSON([
+                    'success'  => false,
+                    'message'  => 'Session expired. Silakan login kembali.',
+                    'redirect' => base_url('peserta/login'),
+                ]);
+            }
+
+            return redirect()->to('/peserta/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
         // Cek masa aktif paket peserta
@@ -34,8 +42,19 @@ class PesertaFilter implements FilterInterface
             
             // Izinkan akses ke dashboard dan paket (untuk beli paket)
             $currentPath = $request->getUri()->getPath();
-            $allowedPaths = ['/peserta', '/peserta/dashboard', '/peserta/paket', '/peserta/paket/', 
-                            '/peserta/paket/getData', '/peserta/paket/getFormPilih', '/peserta/paket/prosesPilih'];
+            $allowedPaths = [
+                '/peserta',
+                '/peserta/dashboard',
+                '/peserta/paket',
+                '/peserta/paket/',
+                '/peserta/paket/getData',
+                '/peserta/paket/getFormPilih',
+                '/peserta/paket/prosesPilih',
+                '/peserta/absensi',
+                '/peserta/absensi/',
+                '/peserta/penilaian',
+                '/peserta/penilaian/',
+            ];
             
             // Cek apakah path dimulai dengan allowed path
             $isAllowed = false;
@@ -76,7 +95,11 @@ class PesertaFilter implements FilterInterface
                 '/peserta/transaksi/',
                 '/peserta/transaksi/bayar',
                 '/peserta/transaksi/upload',
-                '/peserta/transaksi/detail'
+                '/peserta/transaksi/detail',
+                '/peserta/absensi',
+                '/peserta/absensi/',
+                '/peserta/penilaian',
+                '/peserta/penilaian/',
             ];
             
             // Cek apakah path dimulai dengan allowed path

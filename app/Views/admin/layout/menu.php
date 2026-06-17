@@ -75,6 +75,21 @@
                         </ul>
                     </li>
 
+                    <!-- Menu Validasi Penilaian -->
+                    <li class="<?php if (in_array($active, ['penilaian_draft', 'penilaian_final'])) { echo "active"; } ?>">
+                        <a href="javascript:void(0)" aria-expanded="true">
+                            <i class="ti-check-box"></i><span>Validasi Penilaian</span>
+                        </a>
+                        <ul class="collapse">
+                            <li class="<?php if ($active == "penilaian_draft") { echo "active"; } ?>">
+                                <a href="<?= base_url('admin/penilaian') ?>">Menunggu Finalisasi</a>
+                            </li>
+                            <li class="<?php if ($active == "penilaian_final") { echo "active"; } ?>">
+                                <a href="<?= base_url('admin/penilaian/final') ?>">Sudah Final</a>
+                            </li>
+                        </ul>
+                    </li>
+
                     <!-- Menu Laporan -->
                     <li class="<?php if ($active == "laporan") { echo "active"; } ?>">
                         <a href="javascript:void(0)" aria-expanded="true">

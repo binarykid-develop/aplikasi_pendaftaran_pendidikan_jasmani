@@ -16,9 +16,11 @@ class PendaftaranModel extends Model
         'nama_lengkap',
         'email',
         'no_telepon',
+        'no_telepon_wali_murid',
         'tanggal_lahir',
         'jenis_kelamin',
         'alamat',
+        'catatan_riwayat_penyakit',
         'lokasi',
         'foto',
         'status_verifikasi',
@@ -36,9 +38,11 @@ class PendaftaranModel extends Model
         'nama_lengkap'  => 'required|min_length[3]|max_length[255]',
         'email'         => 'required|valid_email|is_unique[pendaftaran.email]',
         'no_telepon'    => 'required|min_length[10]|max_length[20]',
+        'no_telepon_wali_murid' => 'permit_empty|min_length[10]|max_length[20]',
         'tanggal_lahir' => 'required|valid_date',
         'jenis_kelamin' => 'required|in_list[L,P]',
         'alamat'        => 'required',
+        'catatan_riwayat_penyakit' => 'permit_empty|max_length[1000]',
     ];
     protected $validationMessages   = [];
     protected $skipValidation       = false;

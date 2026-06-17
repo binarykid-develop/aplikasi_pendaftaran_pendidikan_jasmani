@@ -56,6 +56,40 @@ class InstrukturModel extends Model
         return $data;
     }
 
+    public static function normalizeLokasi(?string $lokasi): string
+    {
+        $lokasi = strtolower(trim((string) $lokasi));
+        $lokasi = str_replace([' ', '-'], '_', $lokasi);
+        $lokasi = preg_replace('/[^a-z0-9_]/', '', $lokasi) ?? '';
+        $lokasi = preg_replace('/_+/', '_', $lokasi) ?? '';
+
+        return trim($lokasi, '_');
+    }
+
+    public static function lokasiSql(string $column): string
+    {
+        return "LOWER(REPLACE(REPLACE({$column}, ' ', '_'), '-', '_'))";
+    }
+
+    private function whereLokasi(string $lokasi): self
+    {
+        $normalized = self::normalizeLokasi($lokasi);
+
+        return $this->where(
+            self::lokasiSql('lokasi_pelatihan') . ' = ' . $this->db->escape($normalized),
+            null,
+            false
+        );
+    }
+
+    public function getLokasiById($instrukturId): ?string
+    {
+        $instruktur = $this->select('lokasi_pelatihan')->find($instrukturId);
+        $lokasi = self::normalizeLokasi($instruktur['lokasi_pelatihan'] ?? '');
+
+        return $lokasi !== '' ? $lokasi : null;
+    }
+
     public function getInstrukturAktif()
     {
         return $this->where('status', 'aktif')
@@ -68,7 +102,7 @@ class InstrukturModel extends Model
      */
     public function getInstrukturByLokasi($lokasi)
     {
-        return $this->where('lokasi_pelatihan', $lokasi)
+        return $this->whereLokasi($lokasi)
                     ->where('status', 'aktif')
                     ->orderBy('nama_lengkap', 'ASC')
                     ->findAll();
@@ -79,7 +113,7 @@ class InstrukturModel extends Model
      */
     public function getHeadCoachByLokasi($lokasi)
     {
-        return $this->where('lokasi_pelatihan', $lokasi)
+        return $this->whereLokasi($lokasi)
                     ->where('status', 'aktif')
                     ->groupStart()
                         ->like('username', 'head_coach')
@@ -101,7 +135,7 @@ class InstrukturModel extends Model
         }
         
         // Jika tidak ada head coach, ambil instruktur pertama yang aktif
-        $instruktur = $this->where('lokasi_pelatihan', $lokasi)
+        $instruktur = $this->whereLokasi($lokasi)
                           ->where('status', 'aktif')
                           ->orderBy('created_at', 'ASC')
                           ->first();
@@ -109,4 +143,3 @@ class InstrukturModel extends Model
         return $instruktur ? $instruktur['id'] : null;
     }
 }
-

@@ -8,6 +8,10 @@ class AddLokasiToPendaftaran extends Migration
 {
     public function up()
     {
+        if ($this->db->fieldExists('lokasi', 'pendaftaran')) {
+            return;
+        }
+
         $fields = [
             'lokasi' => [
                 'type'       => 'VARCHAR',
@@ -22,6 +26,10 @@ class AddLokasiToPendaftaran extends Migration
 
     public function down()
     {
+        if (! $this->db->fieldExists('lokasi', 'pendaftaran')) {
+            return;
+        }
+
         $this->forge->dropColumn('pendaftaran', 'lokasi');
     }
 }

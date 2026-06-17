@@ -31,42 +31,101 @@ class CreatePenilaianTable extends Migration
                 'constraint' => 4,
                 'comment'    => 'Tahun penilaian',
             ],
-            // Aspek Penilaian
-            'nilai_fisik' => [
-                'type'       => 'DECIMAL',
-                'constraint' => '5,2',
+            'jenis_evaluasi' => [
+                'type'       => 'VARCHAR',
+                'constraint' => '100',
                 'null'       => true,
-                'comment'    => 'Penilaian kemampuan fisik (0-100)',
+                'comment'    => 'Template evaluasi dari master Excel',
             ],
-            'nilai_teknik' => [
+            'lari_12_menit' => [
                 'type'       => 'DECIMAL',
-                'constraint' => '5,2',
+                'constraint' => '8,2',
                 'null'       => true,
-                'comment'    => 'Penilaian teknik (0-100)',
+                'comment'    => 'Jasmani A - Lari 12 menit',
             ],
-            'nilai_kedisiplinan' => [
+            'nilai_lari_12_menit' => [
                 'type'       => 'DECIMAL',
                 'constraint' => '5,2',
                 'null'       => true,
-                'comment'    => 'Penilaian kedisiplinan (0-100)',
+                'comment'    => 'Nilai lari 12 menit',
             ],
-            'nilai_kerjasama' => [
+            'pull_up_chinning' => [
                 'type'       => 'DECIMAL',
-                'constraint' => '5,2',
+                'constraint' => '8,2',
                 'null'       => true,
-                'comment'    => 'Penilaian kerjasama tim (0-100)',
+                'comment'    => 'Jasmani B - Pull up atau chinning',
             ],
-            'nilai_sikap' => [
+            'nilai_pull_up_chinning' => [
                 'type'       => 'DECIMAL',
                 'constraint' => '5,2',
                 'null'       => true,
-                'comment'    => 'Penilaian sikap (0-100)',
+                'comment'    => 'Nilai pull up atau chinning',
             ],
-            'nilai_rata_rata' => [
+            'sit_up' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '8,2',
+                'null'       => true,
+                'comment'    => 'Jasmani B - Sit up',
+            ],
+            'nilai_sit_up' => [
                 'type'       => 'DECIMAL',
                 'constraint' => '5,2',
                 'null'       => true,
-                'comment'    => 'Nilai rata-rata',
+                'comment'    => 'Nilai sit up',
+            ],
+            'push_up' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '8,2',
+                'null'       => true,
+                'comment'    => 'Jasmani B - Push up',
+            ],
+            'nilai_push_up' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '5,2',
+                'null'       => true,
+                'comment'    => 'Nilai push up',
+            ],
+            'shuttle_run' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '8,2',
+                'null'       => true,
+                'comment'    => 'Jasmani B - Shuttle run',
+            ],
+            'nilai_shuttle_run' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '5,2',
+                'null'       => true,
+                'comment'    => 'Nilai shuttle run',
+            ],
+            'nilai_b' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '5,2',
+                'null'       => true,
+                'comment'    => 'Nilai B',
+            ],
+            'hasil_a_b' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '5,2',
+                'null'       => true,
+                'comment'    => 'Hasil A+B:2',
+            ],
+            'renang_25m' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '8,2',
+                'null'       => true,
+                'comment'    => 'Jasmani C - Renang 25m',
+            ],
+            'nilai_renang_25m' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '5,2',
+                'null'       => true,
+                'comment'    => 'Nilai renang 25m',
+            ],
+            'nilai_akhir' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '5,2',
+                'null'       => true,
+                'comment'    => 'Nilai akhir',
             ],
             'grade' => [
                 'type'       => 'VARCHAR',
@@ -79,11 +138,11 @@ class CreatePenilaianTable extends Migration
                 'null' => true,
                 'comment' => 'Catatan dan komentar instruktur',
             ],
-            'lampiran_modul' => [
+            'lampiran' => [
                 'type'       => 'VARCHAR',
                 'constraint' => '255',
                 'null'       => true,
-                'comment'    => 'File modul penilaian',
+                'comment'    => 'File lampiran penilaian',
             ],
             'dinilai_oleh' => [
                 'type'       => 'INT',

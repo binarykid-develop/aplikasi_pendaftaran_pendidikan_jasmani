@@ -171,6 +171,7 @@
                         url: "<?= site_url('peserta/paket/prosesPilih') ?>",
                         method: "POST",
                         data: formData,
+                        dataType: "json",
                         processData: false,
                         contentType: false,
                         beforeSend: function() {
@@ -206,11 +207,28 @@
                         },
                         error: function(xhr) {
                             $('#btnSubmit').prop('disabled', false).html('<i class="fa fa-paper-plane"></i> Submit & Notifikasi Admin');
+                            var message = 'Gagal memproses transaksi: ' + xhr.status;
+                            var response = xhr.responseJSON || {};
+
+                            if (response.message) {
+                                message = response.message;
+                            }
+
+                            if (response.redirect) {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Session Berakhir',
+                                    text: message
+                                }).then(function() {
+                                    window.location.href = response.redirect;
+                                });
+                                return;
+                            }
                             
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Error',
-                                text: 'Gagal memproses transaksi: ' + xhr.status
+                                text: message
                             });
                         }
                     });
@@ -238,7 +256,7 @@
             cancelButtonText: 'Batal'
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = '<?= base_url('logout') ?>';
+                window.location.href = '<?= base_url('peserta/logout') ?>';
             }
         });
     });

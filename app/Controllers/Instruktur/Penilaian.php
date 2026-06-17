@@ -3,6 +3,7 @@
 namespace App\Controllers\Instruktur;
 
 use App\Controllers\BaseController;
+use App\Models\InstrukturModel;
 use App\Models\JadwalModel;
 use App\Models\KelasPesertaModel;
 use App\Models\PenilaianModel;
@@ -14,6 +15,7 @@ class Penilaian extends BaseController
     protected $kelasPesertaModel;
     protected $penilaianModel;
     protected $absensiModel;
+    protected $instrukturModel;
 
     public function __construct()
     {
@@ -21,6 +23,7 @@ class Penilaian extends BaseController
         $this->kelasPesertaModel = new KelasPesertaModel();
         $this->penilaianModel = new PenilaianModel();
         $this->absensiModel = new AbsensiModel();
+        $this->instrukturModel = new InstrukturModel();
     }
 
     /**
@@ -29,113 +32,100 @@ class Penilaian extends BaseController
     public function index()
     {
         $instrukturId = session()->get('instruktur_id');
-        
+
         if (!$instrukturId) {
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
-        // Ambil daftar jadwal/kelas instruktur
-        $data['jadwal_list'] = $this->jadwalModel->getJadwalByInstruktur($instrukturId);
-        $data['title'] = 'Penilaian Bulanan Peserta';
+        $lokasiInstruktur = $this->getLokasiInstruktur($instrukturId);
+        if (!$lokasiInstruktur) {
+            return redirect()->to('/instruktur/dashboard')->with('error', 'Lokasi instruktur belum diatur oleh admin');
+        }
 
-        return view('instruktur/penilaian/index', $data);
+        $currentMonth = date('n');
+        $currentYear = date('Y');
+        $pesertaList = $this->kelasPesertaModel->getPesertaAktifForPenilaianByLokasi(
+            $lokasiInstruktur,
+            (int) $currentMonth,
+            (int) $currentYear
+        );
+
+        return view('instruktur/penilaian/index', [
+            'title' => 'Penilaian Bulanan',
+            'active' => 'penilaian',
+            'peserta_list' => $pesertaList,
+            'lokasi_instruktur' => $this->formatLokasi($lokasiInstruktur),
+        ]);
     }
 
     /**
      * Halaman pilih periode penilaian
      */
-    public function pilihPeriode($jadwalId)
+    public function pilihPeriode($kelasPesertaId)
     {
         $instrukturId = session()->get('instruktur_id');
-        
+
         if (!$instrukturId) {
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
-        // Validasi akses
-        $jadwal = $this->jadwalModel->find($jadwalId);
-        if (!$jadwal || $jadwal['instruktur_id'] != $instrukturId) {
+        $lokasiInstruktur = $this->getLokasiInstruktur($instrukturId);
+        if (!$lokasiInstruktur) {
+            return redirect()->to('/instruktur/dashboard')->with('error', 'Lokasi instruktur belum diatur oleh admin');
+        }
+
+        $kelasPeserta = $this->kelasPesertaModel->getDetailKelasPesertaByLokasi($kelasPesertaId, $lokasiInstruktur);
+
+        if (!$kelasPeserta) {
             return redirect()->to('/instruktur/penilaian')->with('error', 'Akses ditolak');
         }
 
-        $data = [
-            'title'     => 'Pilih Periode Penilaian',
-            'jadwal'    => $jadwal,
-            'jadwal_id' => $jadwalId,
-        ];
+        $peserta = $this->formatPesertaForView($kelasPeserta);
 
-        return view('instruktur/penilaian/pilih_periode', $data);
+        return view('instruktur/penilaian/pilih_periode', [
+            'title' => 'Pilih Periode Penilaian',
+            'active' => 'penilaian',
+            'peserta' => $peserta,
+        ]);
     }
 
     /**
      * Halaman input penilaian untuk kelas tertentu
      */
-    public function input($jadwalId)
+    public function input($kelasPesertaId)
     {
         $instrukturId = session()->get('instruktur_id');
-        
+
         if (!$instrukturId) {
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
-        // Validasi akses
-        $jadwal = $this->jadwalModel->find($jadwalId);
-        if (!$jadwal || $jadwal['instruktur_id'] != $instrukturId) {
+        $lokasiInstruktur = $this->getLokasiInstruktur($instrukturId);
+        if (!$lokasiInstruktur) {
+            return redirect()->to('/instruktur/dashboard')->with('error', 'Lokasi instruktur belum diatur oleh admin');
+        }
+
+        $kelasPeserta = $this->kelasPesertaModel->getDetailKelasPesertaByLokasi($kelasPesertaId, $lokasiInstruktur);
+
+        if (!$kelasPeserta) {
             return redirect()->to('/instruktur/penilaian')->with('error', 'Akses ditolak');
         }
 
-        // Ambil bulan dan tahun dari parameter
-        $bulan = $this->request->getGet('bulan') ?? date('n');
-        $tahun = $this->request->getGet('tahun') ?? date('Y');
+        $peserta = $this->formatPesertaForView($kelasPeserta);
 
-        // Ambil daftar peserta di kelas ini
-        $pesertaList = $this->kelasPesertaModel->getPesertaByJadwal($jadwalId);
-
-        // Ambil data penilaian yang sudah ada untuk periode ini
-        $penilaianList = $this->penilaianModel->getPenilaianByJadwalAndPeriode($jadwalId, $bulan, $tahun);
-
-        // Gabungkan data peserta dengan data penilaian
-        $penilaianData = [];
-        foreach ($pesertaList as $peserta) {
-            $penilaian = null;
-            foreach ($penilaianList as $nilai) {
-                if ($nilai['kelas_peserta_id'] == $peserta['id']) {
-                    $penilaian = $nilai;
-                    break;
-                }
-            }
-
-            // Ambil statistik kehadiran untuk periode ini
-            $statistikAbsensi = $this->absensiModel->getStatistikKehadiran($peserta['id'], $bulan, $tahun);
-
-            $penilaianData[] = [
-                'kelas_peserta_id'     => $peserta['id'],
-                'nama_lengkap'         => $peserta['nama_lengkap'],
-                'email'                => $peserta['email'],
-                'foto'                 => $peserta['foto'],
-                'nilai_fisik'          => $penilaian['nilai_fisik'] ?? '',
-                'nilai_teknik'         => $penilaian['nilai_teknik'] ?? '',
-                'nilai_kedisiplinan'   => $penilaian['nilai_kedisiplinan'] ?? '',
-                'nilai_kerjasama'      => $penilaian['nilai_kerjasama'] ?? '',
-                'nilai_sikap'          => $penilaian['nilai_sikap'] ?? '',
-                'nilai_rata_rata'      => $penilaian['nilai_rata_rata'] ?? '',
-                'grade'                => $penilaian['grade'] ?? '',
-                'catatan_instruktur'   => $penilaian['catatan_instruktur'] ?? '',
-                'lampiran_modul'       => $penilaian['lampiran_modul'] ?? '',
-                'status'               => $penilaian['status'] ?? 'draft',
-                'penilaian_id'         => $penilaian['id'] ?? null,
-                'statistik_absensi'    => $statistikAbsensi,
-            ];
-        }
+        $bulan = (int) ($this->request->getGet('bulan') ?? date('n'));
+        $tahun = (int) ($this->request->getGet('tahun') ?? date('Y'));
+        $penilaian = $this->penilaianModel->getPenilaianByKelasPesertaAndPeriode($kelasPesertaId, $bulan, $tahun);
 
         $data = [
-            'title'           => 'Input Penilaian Bulanan',
-            'jadwal'          => $jadwal,
-            'bulan'           => $bulan,
-            'tahun'           => $tahun,
-            'nama_bulan'      => $this->penilaianModel->getNamaBulan($bulan),
-            'penilaian_data'  => $penilaianData,
-            'jadwal_id'       => $jadwalId,
+            'title' => 'Input Penilaian',
+            'active' => 'penilaian',
+            'peserta' => $peserta,
+            'penilaian' => $penilaian,
+            'kelas_peserta_id' => $kelasPesertaId,
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'nama_bulan' => $this->penilaianModel->getNamaBulan($bulan),
         ];
 
         return view('instruktur/penilaian/input', $data);
@@ -147,90 +137,113 @@ class Penilaian extends BaseController
     public function simpan()
     {
         $instrukturId = session()->get('instruktur_id');
-        
+
         if (!$instrukturId) {
-            return redirect()->to('/login')->with('error', 'Unauthorized');
+            return redirect()->back()->with('error', 'Unauthorized');
         }
 
-        $jadwalId = $this->request->getPost('jadwal_id');
+        $kelasPesertaId = $this->request->getPost('kelas_peserta_id');
         $bulan = $this->request->getPost('bulan');
         $tahun = $this->request->getPost('tahun');
-        $penilaianData = $this->request->getPost('penilaian');
 
-        // Validasi
-        if (!$jadwalId || !$bulan || !$tahun || !$penilaianData) {
-            return redirect()->back()->with('error', 'Data tidak lengkap');
+        $lokasiInstruktur = $this->getLokasiInstruktur($instrukturId);
+        if (!$lokasiInstruktur) {
+            return redirect()->back()->with('error', 'Lokasi instruktur belum diatur oleh admin');
         }
 
-        // Validasi akses
-        $jadwal = $this->jadwalModel->find($jadwalId);
-        if (!$jadwal || $jadwal['instruktur_id'] != $instrukturId) {
+        $kelasPeserta = $this->kelasPesertaModel->getDetailKelasPesertaByLokasi($kelasPesertaId, $lokasiInstruktur);
+
+        if (!$kelasPeserta) {
             return redirect()->back()->with('error', 'Akses ditolak');
         }
 
-        $db = \Config\Database::connect();
-        $db->transStart();
+        // Cek apakah penilaian sudah ada
+        $existing = $this->penilaianModel
+            ->where('kelas_peserta_id', $kelasPesertaId)
+            ->where('bulan', $bulan)
+            ->where('tahun', $tahun)
+            ->first();
 
-        try {
-            foreach ($penilaianData as $data) {
-                // Proses upload modul jika ada
-                $modulPath = null;
-                $fileKey = 'modul_' . $data['kelas_peserta_id'];
-                $file = $this->request->getFile($fileKey);
-                
-                if ($file && $file->isValid() && !$file->hasMoved()) {
-                    $newName = $file->getRandomName();
-                    $file->move(WRITEPATH . 'uploads/modul_penilaian', $newName);
-                    $modulPath = $newName;
-                }
-
-                // Cek apakah sudah ada penilaian
-                $existing = $this->penilaianModel->getPenilaianByKelasPesertaAndPeriode(
-                    $data['kelas_peserta_id'],
-                    $bulan,
-                    $tahun
-                );
-
-                $saveData = [
-                    'kelas_peserta_id'   => $data['kelas_peserta_id'],
-                    'bulan'              => $bulan,
-                    'tahun'              => $tahun,
-                    'nilai_fisik'        => $data['nilai_fisik'] ?: null,
-                    'nilai_teknik'       => $data['nilai_teknik'] ?: null,
-                    'nilai_kedisiplinan' => $data['nilai_kedisiplinan'] ?: null,
-                    'nilai_kerjasama'    => $data['nilai_kerjasama'] ?: null,
-                    'nilai_sikap'        => $data['nilai_sikap'] ?: null,
-                    'catatan_instruktur' => $data['catatan_instruktur'] ?? null,
-                    'dinilai_oleh'       => $instrukturId,
-                    'status'             => $data['status'] ?? 'draft',
-                ];
-
-                if ($modulPath) {
-                    $saveData['lampiran_modul'] = $modulPath;
-                }
-
-                if ($existing) {
-                    // Update
-                    $this->penilaianModel->update($existing['id'], $saveData);
-                } else {
-                    // Insert
-                    $this->penilaianModel->insert($saveData);
-                }
-            }
-
-            $db->transComplete();
-
-            if ($db->transStatus() === false) {
-                return redirect()->back()->with('error', 'Gagal menyimpan penilaian');
-            }
-
-            return redirect()->to('/instruktur/penilaian/input/' . $jadwalId . '?bulan=' . $bulan . '&tahun=' . $tahun)
-                           ->with('success', 'Penilaian berhasil disimpan');
-
-        } catch (\Exception $e) {
-            $db->transRollback();
-            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        if ($existing && ($existing['status'] ?? 'draft') === 'final') {
+            return redirect()->back()->with('error', 'Penilaian sudah final dan tidak bisa diedit ulang oleh instruktur.');
         }
+
+        $status = 'draft';
+        $lampiran = $this->uploadLampiranPenilaian();
+
+        if ($lampiran === false) {
+            return redirect()->back()->withInput()->with('error', 'Lampiran harus berupa PDF, gambar, dokumen, atau Excel maksimal 5MB.');
+        }
+
+        // Hanya hasil tes mentah yang disimpan; nilai dihitung otomatis di model
+        // (server-side, berdasarkan jenis kelamin peserta).
+        $data = [
+            'kelas_peserta_id' => $kelasPesertaId,
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'lari' => $this->intPost('lari'),
+            'pull_up' => $this->intPost('pull_up'),
+            'chinning' => $this->intPost('chinning'),
+            'sit_up' => $this->intPost('sit_up'),
+            'push_up' => $this->intPost('push_up'),
+            'shuttle_run' => $this->decimalPost('shuttle_run'),
+            'renang' => $this->decimalPost('renang'),
+            'catatan_instruktur' => $this->request->getPost('catatan_instruktur'),
+            'dinilai_oleh' => $instrukturId,
+            'status' => $status,
+        ];
+
+        if ($lampiran !== null) {
+            $data['lampiran'] = $lampiran;
+        }
+
+        if ($existing) {
+            $this->penilaianModel->update($existing['id'], $data);
+        } else {
+            $this->penilaianModel->insert($data);
+        }
+
+        return redirect()->to('/instruktur/penilaian/input/' . $kelasPesertaId . '?bulan=' . $bulan . '&tahun=' . $tahun)
+            ->with('success', 'Penilaian berhasil disimpan sebagai draft dan menunggu finalisasi admin.');
+    }
+
+    /**
+     * AJAX: hitung preview nilai dari hasil tes tanpa menyimpan.
+     */
+    public function hitungNilai()
+    {
+        $instrukturId = session()->get('instruktur_id');
+        if (!$instrukturId) {
+            return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
+
+        $kelasPesertaId = (int) $this->request->getPost('kelas_peserta_id');
+        if (!$kelasPesertaId) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Data tidak lengkap']);
+        }
+
+        $lokasiInstruktur = $this->getLokasiInstruktur($instrukturId);
+        if (!$lokasiInstruktur || !$this->kelasPesertaModel->getDetailKelasPesertaByLokasi($kelasPesertaId, $lokasiInstruktur)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Akses ditolak']);
+        }
+
+        $hasil = [
+            'lari' => $this->intPost('lari'),
+            'pull_up' => $this->intPost('pull_up'),
+            'chinning' => $this->intPost('chinning'),
+            'sit_up' => $this->intPost('sit_up'),
+            'push_up' => $this->intPost('push_up'),
+            'shuttle_run' => $this->decimalPost('shuttle_run'),
+            'renang' => $this->decimalPost('renang'),
+        ];
+
+        $nilai = $this->penilaianModel->previewNilai($kelasPesertaId, $hasil);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'nilai' => $nilai,
+            'csrf' => csrf_hash(),
+        ]);
     }
 
     /**
@@ -239,25 +252,29 @@ class Penilaian extends BaseController
     public function detail($penilaianId)
     {
         $instrukturId = session()->get('instruktur_id');
-        
+
         if (!$instrukturId) {
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
         // Ambil detail penilaian
         $penilaian = $this->penilaianModel->getPenilaianWithDetails($penilaianId);
-        
+
         if (!$penilaian) {
             return redirect()->back()->with('error', 'Data tidak ditemukan');
         }
 
-        // Validasi akses
-        if ($penilaian['dinilai_oleh'] != $instrukturId) {
+        $lokasiInstruktur = $this->getLokasiInstruktur($instrukturId);
+        if (!$lokasiInstruktur) {
+            return redirect()->to('/instruktur/dashboard')->with('error', 'Lokasi instruktur belum diatur oleh admin');
+        }
+
+        if (!$this->kelasPesertaModel->getDetailKelasPesertaByLokasi($penilaian['kelas_peserta_id'], $lokasiInstruktur)) {
             return redirect()->back()->with('error', 'Akses ditolak');
         }
 
         $data = [
-            'title'     => 'Detail Penilaian',
+            'title' => 'Detail Penilaian',
             'penilaian' => $penilaian,
         ];
 
@@ -269,30 +286,10 @@ class Penilaian extends BaseController
      */
     public function finalisasi($penilaianId)
     {
-        $instrukturId = session()->get('instruktur_id');
-        
-        if (!$instrukturId) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
-        }
-
-        $penilaian = $this->penilaianModel->find($penilaianId);
-        
-        if (!$penilaian) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Data tidak ditemukan']);
-        }
-
-        // Validasi akses
-        if ($penilaian['dinilai_oleh'] != $instrukturId) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Akses ditolak']);
-        }
-
-        $result = $this->penilaianModel->finalisasiPenilaian($penilaianId);
-
-        if ($result) {
-            return $this->response->setJSON(['success' => true, 'message' => 'Penilaian berhasil difinalisasi']);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => 'Gagal memfinalisasi penilaian']);
-        }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => 'Finalisasi penilaian hanya bisa dilakukan oleh admin.'
+        ]);
     }
 
     /**
@@ -301,14 +298,18 @@ class Penilaian extends BaseController
     public function statistik($jadwalId)
     {
         $instrukturId = session()->get('instruktur_id');
-        
+
         if (!$instrukturId) {
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
-        // Validasi akses
-        $jadwal = $this->jadwalModel->find($jadwalId);
-        if (!$jadwal || $jadwal['instruktur_id'] != $instrukturId) {
+        $lokasiInstruktur = $this->getLokasiInstruktur($instrukturId);
+        if (!$lokasiInstruktur) {
+            return redirect()->to('/instruktur/dashboard')->with('error', 'Lokasi instruktur belum diatur oleh admin');
+        }
+
+        $jadwal = $this->jadwalModel->getJadwalForLokasi($jadwalId, $lokasiInstruktur);
+        if (!$jadwal) {
             return redirect()->to('/instruktur/penilaian')->with('error', 'Akses ditolak');
         }
 
@@ -323,14 +324,14 @@ class Penilaian extends BaseController
         $penilaianList = $this->penilaianModel->getPenilaianByJadwalAndPeriode($jadwalId, $bulan, $tahun);
 
         $data = [
-            'title'          => 'Statistik Penilaian Kelas',
-            'jadwal'         => $jadwal,
-            'bulan'          => $bulan,
-            'tahun'          => $tahun,
-            'nama_bulan'     => $this->penilaianModel->getNamaBulan($bulan),
-            'statistik'      => $statistik,
+            'title' => 'Statistik Penilaian Kelas',
+            'jadwal' => $jadwal,
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'nama_bulan' => $this->penilaianModel->getNamaBulan($bulan),
+            'statistik' => $statistik,
             'penilaian_list' => $penilaianList,
-            'jadwal_id'      => $jadwalId,
+            'jadwal_id' => $jadwalId,
         ];
 
         return view('instruktur/penilaian/statistik', $data);
@@ -342,7 +343,7 @@ class Penilaian extends BaseController
     public function uploadModul()
     {
         $file = $this->request->getFile('modul');
-        
+
         if ($file && $file->isValid() && !$file->hasMoved()) {
             $validationRule = [
                 'modul' => [
@@ -358,12 +359,17 @@ class Penilaian extends BaseController
             }
 
             $newName = $file->getRandomName();
-            $file->move(WRITEPATH . 'uploads/modul_penilaian', $newName);
+            $uploadPath = FCPATH . 'uploads/penilaian';
+            if (!is_dir($uploadPath)) {
+                mkdir($uploadPath, 0755, true);
+            }
+
+            $file->move($uploadPath, $newName);
 
             return $this->response->setJSON([
-                'success'  => true,
+                'success' => true,
                 'filename' => $newName,
-                'message'  => 'Modul berhasil diupload'
+                'message' => 'Modul berhasil diupload'
             ]);
         }
 
@@ -371,5 +377,78 @@ class Penilaian extends BaseController
             'success' => false,
             'message' => 'Tidak ada file yang diupload'
         ]);
+    }
+
+    private function decimalPost(string $field): ?float
+    {
+        $value = $this->request->getPost($field);
+
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return (float) str_replace(',', '.', (string) $value);
+    }
+
+    private function intPost(string $field): ?int
+    {
+        $value = $this->request->getPost($field);
+
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return (int) round((float) str_replace(',', '.', (string) $value));
+    }
+
+    private function uploadLampiranPenilaian()
+    {
+        $file = $this->request->getFile('lampiran');
+
+        if (!$file || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+
+        if (!$file->isValid() || $file->hasMoved()) {
+            return false;
+        }
+
+        $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx'];
+        if ($file->getSizeByUnit('kb') > 5120 || !in_array(strtolower($file->getExtension()), $allowedExtensions, true)) {
+            return false;
+        }
+
+        $uploadPath = FCPATH . 'uploads/penilaian';
+        if (!is_dir($uploadPath)) {
+            mkdir($uploadPath, 0755, true);
+        }
+
+        $fileName = $file->getRandomName();
+        $file->move($uploadPath, $fileName);
+
+        return $fileName;
+    }
+
+    private function getLokasiInstruktur($instrukturId): ?string
+    {
+        return $this->instrukturModel->getLokasiById($instrukturId);
+    }
+
+    private function formatLokasi(string $lokasi): string
+    {
+        return ucwords(str_replace('_', ' ', $lokasi));
+    }
+
+    private function formatPesertaForView(array $kelasPeserta): array
+    {
+        return [
+            'kelas_peserta_id' => $kelasPeserta['id'],
+            'nama_lengkap' => $kelasPeserta['nama_peserta'] ?? '',
+            'email' => $kelasPeserta['email'] ?? '',
+            'foto' => $kelasPeserta['foto'] ?? '',
+            'jenis_kelamin' => $kelasPeserta['jenis_kelamin'] ?? '',
+            'hari' => $kelasPeserta['hari'] ?? '',
+            'lokasi' => ($kelasPeserta['lokasi_pelatihan'] ?? '') ?: ($kelasPeserta['lokasi'] ?? ''),
+        ];
     }
 }

@@ -19,9 +19,11 @@ class PesertaModel extends Model
         'nama_lengkap',
         'email',
         'no_telepon',
+        'no_telepon_wali_murid',
         'tanggal_lahir',
         'jenis_kelamin',
         'alamat',
+        'catatan_riwayat_penyakit',
         'lokasi',
         'foto',
         'status'

@@ -8,6 +8,10 @@ class AddInstrukturIdToKelasPeserta extends Migration
 {
     public function up()
     {
+        if ($this->db->fieldExists('instruktur_id', 'kelas_peserta')) {
+            return;
+        }
+
         $fields = [
             'instruktur_id' => [
                 'type'       => 'INT',
@@ -27,6 +31,10 @@ class AddInstrukturIdToKelasPeserta extends Migration
 
     public function down()
     {
+        if (! $this->db->fieldExists('instruktur_id', 'kelas_peserta')) {
+            return;
+        }
+
         $this->forge->dropForeignKey('kelas_peserta', 'kelas_peserta_instruktur_id_foreign');
         $this->forge->dropColumn('kelas_peserta', 'instruktur_id');
     }

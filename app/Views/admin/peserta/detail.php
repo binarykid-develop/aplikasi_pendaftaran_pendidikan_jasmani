@@ -60,6 +60,10 @@
                                     <td>: <?= esc($peserta['no_telepon']) ?></td>
                                 </tr>
                                 <tr>
+                                    <td><strong>No. Telepon Wali</strong></td>
+                                    <td>: <?= esc($peserta['no_telepon_wali_murid'] ?? '-') ?></td>
+                                </tr>
+                                <tr>
                                     <td><strong>Tanggal Lahir</strong></td>
                                     <td>: <?= !empty($peserta['tanggal_lahir']) ? date('d F Y', strtotime($peserta['tanggal_lahir'])) : '-' ?></td>
                                 </tr>
@@ -74,6 +78,10 @@
                                 <tr>
                                     <td><strong>Alamat</strong></td>
                                     <td>: <?= !empty($peserta['alamat']) ? nl2br(esc($peserta['alamat'])) : '-' ?></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Riwayat Penyakit</strong></td>
+                                    <td>: <?= !empty($peserta['catatan_riwayat_penyakit']) ? nl2br(esc($peserta['catatan_riwayat_penyakit'])) : '-' ?></td>
                                 </tr>
                                 <tr>
                                     <td><strong>Status</strong></td>

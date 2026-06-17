@@ -35,31 +35,7 @@
                 <div class="menu-inner">
                     <nav>
                         <ul class="metismenu" id="menu">
-                            <li class="active">
-                                <a href="<?= base_url('peserta/dashboard') ?>" aria-expanded="true">
-                                    <i class="ti-home"></i><span>Dashboard</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/paket') ?>" aria-expanded="true">
-                                    <i class="fa fa-shopping-cart"></i><span>Pilih Paket</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/transaksi') ?>" aria-expanded="true">
-                                    <i class="ti-receipt"></i><span>Transaksi Saya</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/profil') ?>" aria-expanded="true">
-                                    <i class="ti-user"></i><span>Profil Saya</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/logout') ?>" aria-expanded="true">
-                                    <i class="ti-power-off"></i><span>Keluar</span>
-                                </a>
-                            </li>
+                            <?= view('peserta/partials/menu', ['active' => 'dashboard']) ?>
                         </ul>
                     </nav>
                 </div>
@@ -124,7 +100,7 @@
                         <div class="card">
                             <div class="card-body">
                                 <h3>Selamat Datang, <?= esc($peserta['nama_lengkap']) ?>!</h3>
-                                <p class="text-muted">Ini adalah dashboard Anda untuk mengelola pelatihan fisik jasmani.</p>
+                                <p class="text-muted">Ini adalah dashboard Anda untuk mengelola pusat latihan jasmani.</p>
                             </div>
                         </div>
                     </div>
@@ -293,7 +269,7 @@
         <!-- footer area start -->
         <footer>
             <div class="footer-area">
-                <p>&copy; <?= date('Y') ?> Sistem Kursus Pelatihan Fisik Jasmani</p>
+                <p>&copy; <?= date('Y') ?> Sistem Kursus Pusat Latihan Jasmani</p>
             </div>
         </footer>
         <!-- footer area end -->

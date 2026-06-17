@@ -88,8 +88,8 @@
         <div class="col-md-6">
             <div class="form-group">
                 <label for="bukti_pembayaran">Upload Bukti Pembayaran <span class="text-danger">*</span></label>
-                <input type="file" name="bukti_pembayaran" id="bukti_pembayaran" class="form-control" accept="image/*" required>
-                <small class="form-text text-muted">Format: JPG, JPEG, PNG (Max: 2MB)</small>
+                <input type="file" name="bukti_pembayaran" id="bukti_pembayaran" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+                <small class="form-text text-muted">Format: JPG, JPEG, PNG, WEBP (Max: 2MB)</small>
                 <div id="preview" class="mt-2"></div>
             </div>
         </div>
@@ -99,8 +99,8 @@
         <div class="col-md-12">
             <div class="alert alert-warning">
                 <h6><i class="fa fa-info-circle"></i> Informasi Pembayaran</h6>
-                <p class="mb-1"><strong>Bank BCA</strong></p>
-                <p class="mb-1">No. Rekening: <strong>1234567890</strong></p>
+                <p class="mb-1"><strong>Bank Mandiri</strong></p>
+                <p class="mb-1">No. Rekening: <strong>11200-2039-2622</strong></p>
                 <p class="mb-1">Atas Nama: <strong>CV Pusat Latihan Jasmani</strong></p>
                 <hr>
                 <p class="mb-0"><small>Silakan transfer sejumlah <strong>Rp <?= number_format($hargaSetelahDiskon, 0, ',', '.') ?></strong> dan upload bukti pembayaran di atas.</small></p>
@@ -124,6 +124,21 @@
 document.getElementById('bukti_pembayaran').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+
+        if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Format Tidak Didukung',
+                text: 'Format file harus JPG, JPEG, PNG, atau WEBP!'
+            });
+            this.value = '';
+            document.getElementById('preview').innerHTML = '';
+            return;
+        }
+
         // Validasi ukuran file (max 2MB)
         if (file.size > 2 * 1024 * 1024) {
             Swal.fire({

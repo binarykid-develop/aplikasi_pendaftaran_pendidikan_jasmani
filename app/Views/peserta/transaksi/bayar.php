@@ -37,31 +37,7 @@
                 <div class="menu-inner">
                     <nav>
                         <ul class="metismenu" id="menu">
-                            <li>
-                                <a href="<?= base_url('peserta/dashboard') ?>" aria-expanded="true">
-                                    <i class="ti-home"></i><span>Dashboard</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/paket') ?>" aria-expanded="true">
-                                    <i class="fa fa-shopping-cart"></i><span>Pilih Paket</span>
-                                </a>
-                            </li>
-                            <li class="active">
-                                <a href="<?= base_url('peserta/transaksi') ?>" aria-expanded="true">
-                                    <i class="ti-receipt"></i><span>Transaksi Saya</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/profil') ?>" aria-expanded="true">
-                                    <i class="ti-user"></i><span>Profil Saya</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/logout') ?>" aria-expanded="true">
-                                    <i class="ti-power-off"></i><span>Keluar</span>
-                                </a>
-                            </li>
+                            <?= view('peserta/partials/menu', ['active' => 'transaksi']) ?>
                         </ul>
                     </nav>
                 </div>
@@ -206,8 +182,8 @@
                                 <div class="alert alert-info">
                                     <p><strong>Silakan transfer ke rekening berikut:</strong></p>
                                     <hr>
-                                    <p class="mb-1"><strong>Bank BCA</strong></p>
-                                    <p class="mb-1">No. Rekening: <strong>1234567890</strong></p>
+                                    <p class="mb-1"><strong>Bank Mandiri</strong></p>
+                                    <p class="mb-1">No. Rekening: <strong>11200-2039-2622</strong></p>
                                     <p class="mb-1">Atas Nama: <strong>Pusat Pelatihan Jasmani</strong></p>
                                     <hr>
                                     <p class="mb-1"><strong>Bank Mandiri</strong></p>

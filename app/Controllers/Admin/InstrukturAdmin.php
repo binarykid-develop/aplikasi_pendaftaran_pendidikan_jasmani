@@ -26,7 +26,7 @@ class InstrukturAdmin extends BaseController
     public function getData()
     {
         $res = $this->m_instruktur->orderBy('id', 'DESC')
-                                  ->findAll();
+            ->findAll();
 
         $nomor = 1;
         $output = [];
@@ -156,6 +156,20 @@ class InstrukturAdmin extends BaseController
                                 </div>
                             </div>
                             <div class='row'>
+                             <div class='col-6'>
+                                    <div class='form-group'>
+                                        <label for='lokasi'><b>Lokasi:</b> <span class='text-danger'>*</span></label>
+                                        <select name='lokasi_pelatihan' id='lokasi_pelatihan' class='form-control' required>
+                                            <option value='' disabled selected>-- Pilih Lokasi --</option>
+                                            <option value='palembang'>Palembang</option>
+                                            <option value='jambi'>Jambi</option>
+                                            <option value='bengkulu'>Bengkulu</option>
+                                            <option value='bangka_belitung'>Bangka Belitung</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='row'>
                                 <div class='col-12'>
                                     <div class='form-group'>
                                         <label for='pengalaman'><b>Pengalaman:</b></label>
@@ -201,19 +215,19 @@ class InstrukturAdmin extends BaseController
     public function insert_data()
     {
         if ($this->request->isAJAX()) {
-            $nama_lengkap      = $this->request->getPost('nama_lengkap');
-            $email             = $this->request->getPost('email');
-            $no_telepon        = $this->request->getPost('no_telepon');
-            $spesialisasi      = $this->request->getPost('spesialisasi');
-            $lokasi_pelatihan  = $this->request->getPost('lokasi_pelatihan');
-            $status            = $this->request->getPost('status');
-            $username          = $this->request->getPost('username');
-            $password          = $this->request->getPost('password');
-            $pengalaman        = $this->request->getPost('pengalaman');
+            $nama_lengkap = $this->request->getPost('nama_lengkap');
+            $email = $this->request->getPost('email');
+            $no_telepon = $this->request->getPost('no_telepon');
+            $spesialisasi = $this->request->getPost('spesialisasi');
+            $lokasi_pelatihan = $this->request->getPost('lokasi_pelatihan');
+            $status = $this->request->getPost('status');
+            $username = $this->request->getPost('username');
+            $password = $this->request->getPost('password');
+            $pengalaman = $this->request->getPost('pengalaman');
 
             // Cek apakah email sudah ada
             $cekEmail = $this->m_instruktur->where('email', $email)
-                                           ->first();
+                ->first();
 
             if ($cekEmail) {
                 return $this->response->setJSON(['gagal' => true, 'message' => 'Email sudah terdaftar']);
@@ -230,7 +244,7 @@ class InstrukturAdmin extends BaseController
             // Handle upload foto
             $fotoName = null;
             $foto = $this->request->getFile('foto');
-            
+
             if ($foto && $foto->isValid() && !$foto->hasMoved()) {
                 // Validasi file
                 $validationRule = [
@@ -238,11 +252,11 @@ class InstrukturAdmin extends BaseController
                         'rules' => 'uploaded[foto]|max_size[foto,2048]|is_image[foto]|mime_in[foto,image/jpg,image/jpeg,image/png]',
                     ],
                 ];
-                
+
                 if (!$this->validate($validationRule)) {
                     return $this->response->setJSON(['gagal' => true, 'message' => 'File foto tidak valid. Maksimal 2MB (JPG, PNG, JPEG)']);
                 }
-                
+
                 // Generate nama file unik
                 $fotoName = time() . '_' . $foto->getRandomName();
                 // Pindahkan file ke folder
@@ -250,16 +264,16 @@ class InstrukturAdmin extends BaseController
             }
 
             $data = [
-                'nama_lengkap'     => strtoupper($nama_lengkap),
-                'email'            => $email,
-                'no_telepon'       => $no_telepon,
-                'spesialisasi'     => strtoupper($spesialisasi),
-                'lokasi_pelatihan' => strtoupper($lokasi_pelatihan),
-                'status'           => $status,
-                'foto'             => $fotoName,
-                'username'         => !empty($username) ? $username : null,
-                'password'         => !empty($password) ? $password : '123456',
-                'pengalaman'       => $pengalaman,
+                'nama_lengkap' => strtoupper($nama_lengkap),
+                'email' => $email,
+                'no_telepon' => $no_telepon,
+                'spesialisasi' => strtoupper($spesialisasi),
+                'lokasi_pelatihan' => strtolower($lokasi_pelatihan),
+                'status' => $status,
+                'foto' => $fotoName,
+                'username' => !empty($username) ? $username : null,
+                'password' => !empty($password) ? $password : '123456',
+                'pengalaman' => $pengalaman,
             ];
 
             try {
@@ -289,17 +303,17 @@ class InstrukturAdmin extends BaseController
     public function update_data()
     {
         if ($this->request->isAJAX()) {
-            $id                = $this->request->getPost('id');
-            $nama_lengkap      = $this->request->getPost('nama_lengkap');
-            $email             = $this->request->getPost('email');
-            $no_telepon        = $this->request->getPost('no_telepon');
-            $spesialisasi      = $this->request->getPost('spesialisasi');
-            $lokasi_pelatihan  = $this->request->getPost('lokasi_pelatihan');
-            $status            = $this->request->getPost('status');
-            $old_foto          = $this->request->getPost('old_foto');
-            $username          = $this->request->getPost('username');
-            $password          = $this->request->getPost('password');
-            $pengalaman        = $this->request->getPost('pengalaman');
+            $id = $this->request->getPost('id');
+            $nama_lengkap = $this->request->getPost('nama_lengkap');
+            $email = $this->request->getPost('email');
+            $no_telepon = $this->request->getPost('no_telepon');
+            $spesialisasi = $this->request->getPost('spesialisasi');
+            $lokasi_pelatihan = $this->request->getPost('lokasi_pelatihan');
+            $status = $this->request->getPost('status');
+            $old_foto = $this->request->getPost('old_foto');
+            $username = $this->request->getPost('username');
+            $password = $this->request->getPost('password');
+            $pengalaman = $this->request->getPost('pengalaman');
 
             // Validasi ID harus ada
             if (empty($id)) {
@@ -308,11 +322,11 @@ class InstrukturAdmin extends BaseController
 
             // Ambil data instruktur yang sedang diedit
             $instrukturLama = $this->m_instruktur->find($id);
-            
+
             if (!$instrukturLama) {
                 return $this->response->setJSON(['gagal' => true, 'message' => 'Data instruktur tidak ditemukan']);
             }
-            
+
             // Cek apakah email sudah digunakan oleh instruktur lain (hanya jika email diubah)
             if (strtolower(trim($email)) != strtolower(trim($instrukturLama['email']))) {
                 $cekEmail = $this->m_instruktur->where('email', $email)->first();
@@ -325,8 +339,8 @@ class InstrukturAdmin extends BaseController
             // Cek apakah username sudah digunakan oleh instruktur lain (jika diisi dan berbeda)
             if (!empty($username) && strtolower(trim($username)) != strtolower(trim($instrukturLama['username']))) {
                 $cekUsername = $this->m_instruktur->where('username', $username)
-                                                  ->where('id !=', $id)
-                                                  ->first();
+                    ->where('id !=', $id)
+                    ->first();
                 if ($cekUsername) {
                     return $this->response->setJSON(['gagal' => true, 'message' => 'Username sudah digunakan oleh instruktur lain']);
                 }
@@ -335,7 +349,7 @@ class InstrukturAdmin extends BaseController
             // Handle upload foto baru
             $fotoName = $old_foto;
             $foto = $this->request->getFile('foto');
-            
+
             if ($foto && $foto->isValid() && !$foto->hasMoved()) {
                 // Validasi file
                 $validationRule = [
@@ -343,16 +357,16 @@ class InstrukturAdmin extends BaseController
                         'rules' => 'uploaded[foto]|max_size[foto,2048]|is_image[foto]|mime_in[foto,image/jpg,image/jpeg,image/png]',
                     ],
                 ];
-                
+
                 if (!$this->validate($validationRule)) {
                     return $this->response->setJSON(['gagal' => true, 'message' => 'File foto tidak valid. Maksimal 2MB (JPG, PNG, JPEG)']);
                 }
-                
+
                 // Hapus foto lama jika ada
                 if ($old_foto && file_exists(FCPATH . 'assets-admin/foto-instruktur/' . $old_foto)) {
                     unlink(FCPATH . 'assets-admin/foto-instruktur/' . $old_foto);
                 }
-                
+
                 // Generate nama file unik
                 $fotoName = time() . '_' . $foto->getRandomName();
                 // Pindahkan file ke folder
@@ -360,14 +374,14 @@ class InstrukturAdmin extends BaseController
             }
 
             $data = [
-                'nama_lengkap'     => strtoupper($nama_lengkap),
-                'email'            => $email,
-                'no_telepon'       => $no_telepon,
-                'spesialisasi'     => strtoupper($spesialisasi),
-                'lokasi_pelatihan' => strtoupper($lokasi_pelatihan),
-                'status'           => $status,
-                'foto'             => $fotoName,
-                'pengalaman'       => $pengalaman,
+                'nama_lengkap' => strtoupper($nama_lengkap),
+                'email' => $email,
+                'no_telepon' => $no_telepon,
+                'spesialisasi' => strtoupper($spesialisasi),
+                'lokasi_pelatihan' => strtolower($lokasi_pelatihan),
+                'status' => $status,
+                'foto' => $fotoName,
+                'pengalaman' => $pengalaman,
             ];
 
             // Tambahkan username jika diisi
@@ -387,7 +401,7 @@ class InstrukturAdmin extends BaseController
 
             try {
                 $res = $this->m_instruktur->update($id, $data);
-                
+
                 // CodeIgniter 4 update() returns true/false
                 if ($res !== false) {
                     return $this->response->setJSON(['sukses' => true]);
@@ -430,19 +444,19 @@ class InstrukturAdmin extends BaseController
     {
         if ($this->request->isAJAX()) {
             $id = $this->request->getPost('id');
-            
+
             // Ambil data instruktur untuk hapus foto
             $instruktur = $this->m_instruktur->find($id);
-            
+
             if ($instruktur) {
                 // Hapus foto jika ada
                 if (!empty($instruktur['foto']) && file_exists(FCPATH . 'assets-admin/foto-instruktur/' . $instruktur['foto'])) {
                     unlink(FCPATH . 'assets-admin/foto-instruktur/' . $instruktur['foto']);
                 }
-                
+
                 // Hapus data
                 $res = $this->m_instruktur->delete($id);
-                
+
                 if ($res) {
                     $msg = ['sukses' => 'Data instruktur telah dihapus.'];
                 } else {
@@ -451,7 +465,7 @@ class InstrukturAdmin extends BaseController
             } else {
                 $msg = ['gagal' => 'Data tidak ditemukan.'];
             }
-            
+
             echo json_encode($msg);
         } else {
             exit('Request Error');

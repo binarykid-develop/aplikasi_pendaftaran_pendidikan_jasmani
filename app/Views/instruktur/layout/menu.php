@@ -54,13 +54,6 @@
                         </ul>
                     </li>
 
-                    <!-- Menu Profil -->
-                    <li class="<?php if (isset($active) && $active == "profil") { echo "active"; } ?>">
-                        <a href="<?= base_url('instruktur/profil') ?>" aria-expanded="true">
-                            <i class="ti-user"></i><span>Profil Saya</span>
-                        </a>
-                    </li>
-
                     <!-- Menu Logout -->
                     <li>
                         <a href="<?= base_url('logout') ?>" aria-expanded="true" onclick="return confirm('Yakin ingin logout?')">

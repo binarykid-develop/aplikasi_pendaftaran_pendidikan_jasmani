@@ -9,6 +9,11 @@
                 <div class="card-body">
                     <h4 class="header-title">Daftar Kelas untuk Absensi</h4>
                     <p class="text-muted mb-4">Pilih kelas untuk melakukan absensi harian</p>
+                    <?php if (!empty($lokasi_instruktur)): ?>
+                        <div class="mb-3">
+                            <span class="badge badge-danger">Lokasi: <?= esc($lokasi_instruktur) ?></span>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="row">
                         <?php if (!empty($jadwal_list)): ?>

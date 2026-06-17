@@ -53,21 +53,7 @@
                 <div class="menu-inner">
                     <nav>
                         <ul class="metismenu" id="menu">
-                            <li>
-                                <a href="<?= base_url('peserta/dashboard') ?>">
-                                    <i class="ti-home"></i><span>Dashboard</span>
-                                </a>
-                            </li>
-                            <li class="active">
-                                <a href="<?= base_url('peserta/paket') ?>">
-                                    <i class="fa fa-shopping-cart"></i><span>Pilih Paket</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/transaksi') ?>">
-                                    <i class="ti-receipt"></i><span>Transaksi Saya</span>
-                                </a>
-                            </li>
+                            <?= view('peserta/partials/menu', ['active' => 'paket']) ?>
                         </ul>
                     </nav>
                 </div>
@@ -114,7 +100,7 @@
                             <img class="avatar user-thumb" src="<?= base_url(); ?>assets-admin/images/author/avatar.png" alt="avatar">
                             <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?= session()->get('peserta_nama') ?> <i class="fa fa-angle-down"></i></h4>
                             <div class="dropdown-menu">
-                                <a class="dropdown-item logout-link" href="<?= base_url('logout') ?>">Keluar</a>
+                                <a class="dropdown-item logout-link" href="<?= base_url('peserta/logout') ?>">Keluar</a>
                             </div>
                         </div>
                     </div>

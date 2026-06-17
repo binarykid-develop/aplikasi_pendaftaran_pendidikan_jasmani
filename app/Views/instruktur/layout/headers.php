@@ -50,7 +50,6 @@
                 <img class="avatar user-thumb" src="<?= $fotoPath ?>" alt="avatar">
                 <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?= session()->get('nama_instruktur') ?? 'Instruktur' ?> <i class="fa fa-angle-down"></i></h4>
                 <div class="dropdown-menu">
-                    <a class="dropdown-item" href="<?= base_url('instruktur/profil') ?>">Profil Saya</a>
                     <a class="dropdown-item logout-link" href="<?= base_url('logout') ?>">Logout</a>
                 </div>
             </div>

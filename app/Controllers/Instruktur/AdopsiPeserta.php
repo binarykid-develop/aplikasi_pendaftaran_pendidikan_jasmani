@@ -65,6 +65,9 @@ class AdopsiPeserta extends BaseController
         // Ambil data instruktur untuk mendapatkan lokasi
         $instruktur = $this->instrukturModel->find($instrukturId);
         $lokasiInstruktur = $instruktur['lokasi_pelatihan'] ?? '';
+        $normalizedLokasi = InstrukturModel::normalizeLokasi($lokasiInstruktur);
+
+        $db = db_connect();
 
         // Query peserta yang sudah lunas tapi belum di-assign ke instruktur di lokasi yang sama
         $builder = $this->transaksiModel->builder();
@@ -87,8 +90,9 @@ class AdopsiPeserta extends BaseController
             ->join('peserta', 'peserta.id = transaksi.peserta_id')
             ->join('paket', 'paket.id = transaksi.paket_id')
             ->where('transaksi.status_pembayaran', 'lunas')
-            ->where('transaksi.lokasi_pelatihan', $lokasiInstruktur)
-            ->where('transaksi.id NOT IN (SELECT transaksi_id FROM kelas_peserta WHERE instruktur_id = ' . $instrukturId . ')', null, false)
+            ->where('peserta.status', 'aktif')
+            ->where(InstrukturModel::lokasiSql('transaksi.lokasi_pelatihan') . ' = ' . $db->escape($normalizedLokasi), null, false)
+            ->where('transaksi.id NOT IN (SELECT transaksi_id FROM kelas_peserta WHERE instruktur_id = ' . (int) $instrukturId . ')', null, false)
             ->orderBy('transaksi.created_at', 'DESC')
             ->get()
             ->getResultArray();

@@ -91,6 +91,3 @@ if ('loading' in HTMLImageElement.prototype) {
     };
 }
 
-// Console message
-console.log('%c Pendidikan Jasmani ', 'background: #0d6efd; color: white; font-size: 20px; padding: 10px;');
-console.log('%c Website developed with CodeIgniter 4 ', 'color: #6c757d; font-size: 12px;');

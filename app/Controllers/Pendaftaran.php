@@ -34,10 +34,12 @@ class Pendaftaran extends BaseController
             'nama_lengkap'  => 'required|min_length[3]',
             'email'         => 'required|valid_email|is_unique[pendaftaran.email]',
             'no_telepon'    => 'required|min_length[10]',
+            'no_telepon_wali_murid' => 'permit_empty|min_length[10]|max_length[20]',
             'tanggal_lahir' => 'required|valid_date',
             'jenis_kelamin' => 'required|in_list[L,P]',
             'lokasi'        => 'required|in_list[palembang,jambi,bengkulu,bangka_belitung]',
             'alamat'        => 'required',
+            'catatan_riwayat_penyakit' => 'permit_empty|max_length[1000]',
             'foto'          => 'uploaded[foto]|max_size[foto,2048]|is_image[foto]'
         ];
 
@@ -48,7 +50,7 @@ class Pendaftaran extends BaseController
         // Mapping nomor WhatsApp per lokasi
         $whatsappNumbers = [
             'palembang' => [
-                'numbers' => ['+6281368740856', '+6283897616915'],
+                'numbers' => ['+6288286582842', '+6288286582842'],
                 'name' => 'Palembang'
             ],
             'bangka_belitung' => [
@@ -86,21 +88,25 @@ class Pendaftaran extends BaseController
         $namaLengkap = $this->request->getPost('nama_lengkap');
         $email = $this->request->getPost('email');
         $noTelepon = $this->request->getPost('no_telepon');
+        $noTeleponWaliMurid = trim((string) $this->request->getPost('no_telepon_wali_murid'));
         $tanggalLahir = $this->request->getPost('tanggal_lahir');
         $jenisKelamin = $this->request->getPost('jenis_kelamin');
         $jenisKelaminText = $jenisKelamin == 'L' ? 'Laki-laki' : 'Perempuan';
         $lokasi = $this->request->getPost('lokasi');
         $alamat = $this->request->getPost('alamat');
+        $catatanRiwayatPenyakit = trim((string) $this->request->getPost('catatan_riwayat_penyakit'));
 
         // Save to database
         $dataPendaftaran = [
             'nama_lengkap' => $namaLengkap,
             'email' => $email,
             'no_telepon' => $noTelepon,
+            'no_telepon_wali_murid' => $noTeleponWaliMurid !== '' ? $noTeleponWaliMurid : null,
             'tanggal_lahir' => $tanggalLahir,
             'jenis_kelamin' => $jenisKelamin,
             'lokasi' => $lokasi,
             'alamat' => $alamat,
+            'catatan_riwayat_penyakit' => $catatanRiwayatPenyakit !== '' ? $catatanRiwayatPenyakit : null,
             'foto' => $fotoName,
             'status_verifikasi' => 'pending'
         ];
@@ -124,10 +130,16 @@ class Pendaftaran extends BaseController
         $message .= "👤 Nama: {$namaLengkap}\n";
         $message .= "📧 Email: {$email}\n";
         $message .= "📱 No. Telepon: {$noTelepon}\n";
+        if ($noTeleponWaliMurid !== '') {
+            $message .= "☎️ No. Telepon Wali Murid: {$noTeleponWaliMurid}\n";
+        }
         $message .= "🎂 Tanggal Lahir: {$tanggalLahir}\n";
         $message .= "⚥ Jenis Kelamin: {$jenisKelaminText}\n";
         $message .= "📍 Lokasi: {$lokasiName}\n";
         $message .= "🏠 Alamat: {$alamat}\n\n";
+        if ($catatanRiwayatPenyakit !== '') {
+            $message .= "🩺 Catatan Riwayat Penyakit: {$catatanRiwayatPenyakit}\n\n";
+        }
         $message .= "Mohon bantuannya untuk proses pendaftaran selanjutnya. Terima kasih.";
 
         // URL encode the message

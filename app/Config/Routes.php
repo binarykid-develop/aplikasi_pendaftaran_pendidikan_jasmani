@@ -6,6 +6,7 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'FrontController::index');
+$routes->get('/paket-filter', 'FrontController::paketFilter');
 $routes->get('/galeri', 'FrontController::galeri');
 $routes->get('/front/galeri', 'FrontController::galeri');
 $routes->get('/kontak', 'FrontController::kontak');
@@ -131,6 +132,14 @@ $routes->group('admin/jadwal', ['namespace' => 'App\Controllers\Admin'], functio
     $routes->post('delete', 'JadwalAdmin::delete');
 });
 
+// Admin - Penilaian Bulanan
+$routes->group('admin/penilaian', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+    $routes->get('/', 'PenilaianAdmin::index');
+    $routes->get('final', 'PenilaianAdmin::finalList');
+    $routes->get('detail/(:num)', 'PenilaianAdmin::detail/$1');
+    $routes->post('finalisasi/(:num)', 'PenilaianAdmin::finalisasi/$1');
+});
+
 // =============== ROUTES PENDAFTARAN PUBLIC ===============
 $routes->get('/pendaftaran', 'Pendaftaran::index');
 $routes->post('/pendaftaran/submit', 'Pendaftaran::submit');
@@ -160,6 +169,17 @@ $routes->group('peserta/transaksi', ['namespace' => 'App\Controllers\Peserta', '
     $routes->get('bayar/(:num)', 'TransaksiPeserta::bayar/$1');
     $routes->post('uploadBukti/(:num)', 'TransaksiPeserta::uploadBukti/$1');
     $routes->get('detail/(:num)', 'TransaksiPeserta::detail/$1');
+});
+
+// Peserta - Rekap Absensi Harian (read-only)
+$routes->group('peserta/absensi', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function($routes) {
+    $routes->get('/', 'AbsensiPeserta::index');
+});
+
+// Peserta - Penilaian Bulanan Final (read-only)
+$routes->group('peserta/penilaian', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function($routes) {
+    $routes->get('/', 'PenilaianPeserta::index');
+    $routes->get('detail/(:num)', 'PenilaianPeserta::detail/$1');
 });
 
 // Peserta - Profil (dengan filter)
@@ -200,6 +220,7 @@ $routes->group('instruktur/penilaian', ['namespace' => 'App\Controllers\Instrukt
     $routes->get('pilih-periode/(:num)', 'Penilaian::pilihPeriode/$1');
     $routes->get('input/(:num)', 'Penilaian::input/$1');
     $routes->post('simpan', 'Penilaian::simpan');
+    $routes->post('hitung-nilai', 'Penilaian::hitungNilai');
     $routes->get('detail/(:num)', 'Penilaian::detail/$1');
     $routes->post('finalisasi/(:num)', 'Penilaian::finalisasi/$1');
     $routes->get('statistik/(:num)', 'Penilaian::statistik/$1');

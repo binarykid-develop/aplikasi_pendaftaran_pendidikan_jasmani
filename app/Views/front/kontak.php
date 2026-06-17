@@ -29,7 +29,7 @@
                                 </div>
                                 <div class="flex-grow-1 ms-3">
                                     <h6 class="mb-1">Alamat</h6>
-                                    <p class="text-muted mb-0">Jl. Olahraga No. 123<br>Jakarta Selatan, 12345<br>Indonesia</p>
+                                    <p class="text-muted mb-0">Jl. Perumahan Griya Harmoni Raya Blok M.5 Palembang<br>Jl. Perumahan Griya Harmoni Raya Blok M.5 Palembang<br>Indonesia</p>
                                 </div>
                             </div>
                         </div>
@@ -43,7 +43,7 @@
                                 </div>
                                 <div class="flex-grow-1 ms-3">
                                     <h6 class="mb-1">Telepon</h6>
-                                    <p class="text-muted mb-0">+62 812-3456-7890<br>+62 21-1234-5678</p>
+                                    <p class="text-muted mb-0">(62) 882-8658-2842<br>(62) 882-8658-2842</p>
                                 </div>
                             </div>
                         </div>
@@ -57,7 +57,7 @@
                                 </div>
                                 <div class="flex-grow-1 ms-3">
                                     <h6 class="mb-1">Email</h6>
-                                    <p class="text-muted mb-0">info@pendidikanjasmani.com<br>contact@pendidikanjasmani.com</p>
+                                    <p class="text-muted mb-0">puslatjas03@gmail.com<br>puslatjas03@gmail.com</p>
                                 </div>
                             </div>
                         </div>
@@ -126,7 +126,7 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body p-0">
                 <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.2!2d106.8!3d-6.2!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTInMDAuMCJTIDEwNsKwNDgnMDAuMCJF!5e0!3m2!1sid!2sid!4v1234567890" 
+                    src="https://www.google.com/maps?q=Perumahan+Griya+Harmoni+Raya%40-3.0416032,104.8358875&z=17&output=embed" 
                     width="100%" 
                     height="400" 
                     style="border:0;" 

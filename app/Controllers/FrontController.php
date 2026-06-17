@@ -23,26 +23,100 @@ class FrontController extends BaseController
     {
         $perPage = 6;
         $today = date('Y-m-d');
+        $selectedLokasi = $this->normalizeLokasi($this->request->getGet('lokasi'));
 
-        $paket = $this->m_paket->where('status', 'aktif')
-                               ->groupStart()
-                                   ->where('tanggal_mulai IS NULL', null, false)
-                                   ->orWhere('tanggal_mulai <=', $today)
-                               ->groupEnd()
-                               ->groupStart()
-                                   ->where('tanggal_selesai IS NULL', null, false)
-                                   ->orWhere('tanggal_selesai >=', $today)
-                               ->groupEnd()
-                               ->orderBy('durasi_bulan', 'ASC')
-                               ->paginate($perPage, 'paket');
+        $lokasiList = $this->applyPaketAktifFilter(new PaketModel(), $today)
+            ->select('lokasi')
+            ->where('lokasi IS NOT NULL', null, false)
+            ->where('lokasi !=', '')
+            ->groupBy('lokasi')
+            ->orderBy('lokasi', 'ASC')
+            ->findAll();
+
+        $validLokasi = [];
+        foreach ($lokasiList as $lokasi) {
+            $key = $this->normalizeLokasi($lokasi['lokasi'] ?? '');
+            if ($key !== '') {
+                $validLokasi[$key] = $this->formatLokasi($key);
+            }
+        }
+
+        if ($selectedLokasi !== '' && !array_key_exists($selectedLokasi, $validLokasi)) {
+            $selectedLokasi = '';
+        }
+
+        $paketQuery = $this->applyPaketAktifFilter($this->m_paket, $today);
+
+        if ($selectedLokasi !== '') {
+            $paketQuery->where('lokasi', $selectedLokasi);
+        }
+
+        $paket = $paketQuery->orderBy('lokasi', 'ASC')
+            ->orderBy('durasi_bulan', 'ASC')
+            ->paginate($perPage, 'paket');
 
         $data = [
             'title' => 'Beranda',
             'active' => 'beranda',
             'paket' => $paket,
+            'lokasi_list' => $validLokasi,
+            'selected_lokasi' => $selectedLokasi,
             'pager' => $this->m_paket->pager,
         ];
         return view('front/home', $data);
+    }
+
+    public function paketFilter()
+    {
+        $today          = date('Y-m-d');
+        $selectedLokasi = $this->normalizeLokasi($this->request->getGet('lokasi'));
+
+        $paketQuery = $this->applyPaketAktifFilter($this->m_paket, $today);
+
+        if ($selectedLokasi !== '') {
+            $paketQuery->where('lokasi', $selectedLokasi);
+        }
+
+        $paket = $paketQuery->orderBy('lokasi', 'ASC')
+            ->orderBy('durasi_bulan', 'ASC')
+            ->findAll();
+
+        $html = view('front/_paket_cards', ['paket' => $paket]);
+
+        return $this->response->setJSON([
+            'html'   => $html,
+            'count'  => count($paket),
+            'lokasi' => $selectedLokasi,
+            'label'  => $selectedLokasi === '' ? '' : $this->formatLokasi($selectedLokasi),
+        ]);
+    }
+
+    private function applyPaketAktifFilter(PaketModel $model, string $today): PaketModel
+    {
+        return $model->where('status', 'aktif')
+            ->groupStart()
+                ->where('tanggal_mulai IS NULL', null, false)
+                ->orWhere('tanggal_mulai <=', $today)
+            ->groupEnd()
+            ->groupStart()
+                ->where('tanggal_selesai IS NULL', null, false)
+                ->orWhere('tanggal_selesai >=', $today)
+            ->groupEnd();
+    }
+
+    private function normalizeLokasi(?string $lokasi): string
+    {
+        $lokasi = strtolower(trim((string) $lokasi));
+        $lokasi = str_replace([' ', '-'], '_', $lokasi);
+        $lokasi = preg_replace('/[^a-z0-9_]/', '', $lokasi) ?? '';
+        $lokasi = preg_replace('/_+/', '_', $lokasi) ?? '';
+
+        return trim($lokasi, '_');
+    }
+
+    private function formatLokasi(string $lokasi): string
+    {
+        return ucwords(str_replace('_', ' ', $lokasi));
     }
 
     public function galeri()

@@ -12,13 +12,13 @@ class GaleriFotoModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = ['galeri_id', 'foto'];
+    protected $allowedFields    = ['galeri_id', 'foto', 'created_at'];
 
     // Dates
-    protected $useTimestamps = true;
+    protected $useTimestamps = false;
     protected $dateFormat    = 'datetime';
     protected $createdField  = 'created_at';
-    protected $updatedField  = 'updated_at';
+    protected $updatedField  = '';
 
     protected $skipValidation = false;
 }

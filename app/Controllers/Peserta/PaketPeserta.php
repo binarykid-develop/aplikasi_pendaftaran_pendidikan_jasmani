@@ -22,7 +22,7 @@ class PaketPeserta extends BaseController
     {
         // Cek login
         if (!session()->get('peserta_logged_in')) {
-            return redirect()->to('/login');
+            return redirect()->to('/peserta/login');
         }
 
         // Get peserta data untuk lokasi default
@@ -231,22 +231,46 @@ class PaketPeserta extends BaseController
         if (!$buktiFile || !$buktiFile->isValid()) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Bukti pembayaran harus diupload!'
+                'message' => $buktiFile ? $buktiFile->getErrorString() : 'Bukti pembayaran harus diupload!'
             ]);
         }
 
         // Validasi file
-        $allowed = ['image/jpeg', 'image/jpg', 'image/png'];
-        if (!in_array($buktiFile->getMimeType(), $allowed)) {
+        $allowedMimes = ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/x-png', 'image/webp'];
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+        $mimeType = strtolower($buktiFile->getMimeType() ?? '');
+        $clientMimeType = strtolower($buktiFile->getClientMimeType() ?? '');
+        $extension = strtolower($buktiFile->getClientExtension() ?: $buktiFile->getExtension());
+        $imageInfo = @getimagesize($buktiFile->getTempName());
+
+        if (
+            $imageInfo === false ||
+            (
+                !in_array($mimeType, $allowedMimes, true) &&
+                !in_array($clientMimeType, $allowedMimes, true)
+            ) ||
+            !in_array($extension, $allowedExtensions, true)
+        ) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Format file harus JPG, JPEG, atau PNG!'
+                'message' => 'Format file harus JPG, JPEG, PNG, atau WEBP!'
             ]);
         }
 
-        // Upload bukti pembayaran
-        $buktiName = $buktiFile->getRandomName();
-        $buktiFile->move(WRITEPATH . '../public/uploads/bukti_pembayaran', $buktiName);
+        if ($buktiFile->getSizeByUnit('mb') > 2) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Ukuran file maksimal 2MB!'
+            ]);
+        }
+
+        $uploadPath = FCPATH . 'uploads/bukti_pembayaran';
+        if (!is_dir($uploadPath) && !mkdir($uploadPath, 0775, true)) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Folder upload bukti pembayaran tidak bisa dibuat.'
+            ]);
+        }
 
         // Hitung harga setelah diskon
         $hargaAsli = $paket['harga'];
@@ -255,6 +279,7 @@ class PaketPeserta extends BaseController
 
         // Buat transaksi baru
         $kodeTransaksi = $this->transaksiModel->generateKodeTransaksi();
+        $buktiName = $buktiFile->getRandomName();
         
         $dataTransaksi = [
             'peserta_id'           => session()->get('peserta_id'),
@@ -263,12 +288,25 @@ class PaketPeserta extends BaseController
             'kode_transaksi'       => $kodeTransaksi,
             'tanggal_transaksi'    => date('Y-m-d H:i:s'),
             'total_bayar'          => $totalBayar,
+            'metode_pembayaran'    => 'transfer',
             'bukti_pembayaran'     => $buktiName,
             'tanggal_upload_bukti' => date('Y-m-d H:i:s'),
             'status_pembayaran'    => 'pending'
         ];
 
-        if ($this->transaksiModel->insert($dataTransaksi)) {
+        try {
+            $buktiFile->move($uploadPath, $buktiName);
+            $inserted = $this->transaksiModel->insert($dataTransaksi);
+        } catch (\Throwable $e) {
+            log_message('error', 'Gagal submit paket peserta: {message}', ['message' => $e->getMessage()]);
+
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Gagal memproses transaksi: ' . $e->getMessage()
+            ]);
+        }
+
+        if ($inserted) {
             // Format pesan WhatsApp untuk admin
             $pesertaNama = session()->get('peserta_nama');
             $pesertaEmail = session()->get('peserta_email');
@@ -285,7 +323,7 @@ class PaketPeserta extends BaseController
 
             // Mapping nomor WhatsApp admin per lokasi
             $waMap = [
-                'palembang' => '6281368740856',
+                'palembang' => '6288286582842',
                 'jambi' => '6289657335371',
                 'bengkulu' => '6282179793758',
                 'bangka_belitung' => '6287788065618'
@@ -305,11 +343,12 @@ class PaketPeserta extends BaseController
                 'kode_transaksi' => $kodeTransaksi
             ]);
         } else {
+            $errors = $this->transaksiModel->errors();
+
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Gagal memproses transaksi'
+                'message' => !empty($errors) ? implode(', ', $errors) : 'Gagal memproses transaksi'
             ]);
         }
     }
 }
-

@@ -40,7 +40,7 @@ class GaleriAdmin extends BaseController
                 
                 // Get first photo for thumbnail
                 $firstFoto = $this->m_galeri_foto->where('galeri_id', $key['id'])->first();
-                $thumbnail = $firstFoto ? base_url('assets-admin/foto-galeri/' . $firstFoto['foto']) : base_url('assets-admin/images/no-image.png');
+                $thumbnail = $firstFoto ? base_url('assets-admin/foto-galeri/' . $firstFoto['foto']) : base_url('assets-admin/images/author/avatar.png');
 
                 $output[] = array(
                     'col1' => "<div class='text-center'>" . $nomor++ . "</div>",
@@ -191,6 +191,7 @@ class GaleriAdmin extends BaseController
                             $this->m_galeri_foto->insert([
                                 'galeri_id' => $galeriId,
                                 'foto' => $newName,
+                                'created_at' => date('Y-m-d H:i:s'),
                             ]);
                         }
                     }
@@ -260,6 +261,7 @@ class GaleriAdmin extends BaseController
                             $this->m_galeri_foto->insert([
                                 'galeri_id' => $id,
                                 'foto' => $newName,
+                                'created_at' => date('Y-m-d H:i:s'),
                             ]);
                         }
                     }

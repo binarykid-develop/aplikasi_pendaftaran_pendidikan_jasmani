@@ -72,32 +72,22 @@ class TransaksiAdmin extends BaseController
     public function verifikasi($id)
     {
         $catatan = $this->request->getPost('catatan_admin');
-        
+
         if ($this->transaksiModel->updateStatusPembayaran($id, 'lunas', $catatan)) {
-            // Auto-assign peserta ke kelas instruktur berdasarkan lokasi yang dipilih
+            // Setelah lunas, peserta akan otomatis muncul di halaman Adopsi Peserta
+            // milik instruktur sesuai lokasi pelatihan. Instruktur yang akan
+            // melakukan adopsi dan memetakan jadwal secara manual.
             $transaksi = $this->transaksiModel->find($id);
+
             if ($transaksi && !empty($transaksi['lokasi_pelatihan'])) {
-                // Auto-assign ke kelas instruktur dengan lokasi yang sama
-                $kelasPesertaModel = new \App\Models\KelasPesertaModel();
-                $assigned = $kelasPesertaModel->autoAssignPesertaByLokasi(
-                    $transaksi['id'],
-                    $transaksi['peserta_id'],
-                    $transaksi['lokasi_pelatihan']
-                );
-                
-                if ($assigned) {
-                    log_message('info', "Peserta {$transaksi['peserta_id']} berhasil auto-assign ke kelas dengan lokasi {$transaksi['lokasi_pelatihan']}");
-                    return redirect()->to('/admin/transaksi/pending')->with('success', 'Pembayaran berhasil diverifikasi dan peserta telah ditambahkan ke kelas instruktur di lokasi ' . $transaksi['lokasi_pelatihan']);
-                } else {
-                    log_message('warning', "Gagal auto-assign peserta {$transaksi['peserta_id']} - tidak ada instruktur aktif dengan lokasi {$transaksi['lokasi_pelatihan']}");
-                    return redirect()->to('/admin/transaksi/pending')->with('warning', 'Pembayaran diverifikasi tapi tidak ada instruktur di lokasi ' . $transaksi['lokasi_pelatihan'] . '. Silakan assign manual.');
-                }
-            } else {
-                return redirect()->to('/admin/transaksi/pending')->with('success', 'Pembayaran berhasil diverifikasi');
+                return redirect()->to('/admin/transaksi/pending')
+                    ->with('success', 'Pembayaran berhasil diverifikasi. Peserta kini tersedia untuk diadopsi instruktur di lokasi ' . strtoupper($transaksi['lokasi_pelatihan']) . '.');
             }
-        } else {
-            return redirect()->back()->with('error', 'Gagal memverifikasi pembayaran');
+
+            return redirect()->to('/admin/transaksi/pending')->with('success', 'Pembayaran berhasil diverifikasi');
         }
+
+        return redirect()->back()->with('error', 'Gagal memverifikasi pembayaran');
     }
 
     // Tolak pembayaran

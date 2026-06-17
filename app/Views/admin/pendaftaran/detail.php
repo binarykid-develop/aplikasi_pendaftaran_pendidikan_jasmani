@@ -23,6 +23,10 @@
                 <td>: <?= esc($pendaftaran['no_telepon']) ?></td>
             </tr>
             <tr>
+                <td><strong>No. Telepon Wali</strong></td>
+                <td>: <?= esc($pendaftaran['no_telepon_wali_murid'] ?? '-') ?></td>
+            </tr>
+            <tr>
                 <td><strong>Tanggal Lahir</strong></td>
                 <td>: <?= date('d F Y', strtotime($pendaftaran['tanggal_lahir'])) ?> 
                     (<?= date_diff(date_create($pendaftaran['tanggal_lahir']), date_create('today'))->y ?> tahun)
@@ -35,6 +39,10 @@
             <tr>
                 <td><strong>Alamat</strong></td>
                 <td>: <?= nl2br(esc($pendaftaran['alamat'])) ?></td>
+            </tr>
+            <tr>
+                <td><strong>Riwayat Penyakit</strong></td>
+                <td>: <?= !empty($pendaftaran['catatan_riwayat_penyakit']) ? nl2br(esc($pendaftaran['catatan_riwayat_penyakit'])) : '-' ?></td>
             </tr>
             <tr>
                 <td><strong>Tanggal Daftar</strong></td>

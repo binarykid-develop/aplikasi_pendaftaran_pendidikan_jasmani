@@ -21,7 +21,7 @@
 
     var method;
 
-    $(function() {
+    $(function () {
         _getInstruktur();
     });
 
@@ -43,20 +43,20 @@
                 "orderable": false
             }],
             "columns": [{
-                    "data": "col1"
-                },
-                {
-                    "data": "col2"
-                },
-                {
-                    "data": "col3"
-                },
-                {
-                    "data": "col4"
-                },
-                {
-                    "data": "col5"
-                },
+                "data": "col1"
+            },
+            {
+                "data": "col2"
+            },
+            {
+                "data": "col3"
+            },
+            {
+                "data": "col4"
+            },
+            {
+                "data": "col5"
+            },
             ],
             "ajax": {
                 "url": "<?= site_url('admin/instruktur/getData') ?>",
@@ -71,11 +71,11 @@
         $.ajax({
             url: "<?= site_url('admin/instruktur/form') ?>",
             method: "POST",
-            success: function(response) {
+            success: function (response) {
                 $('#formData').html(response).removeClass('d-none');
                 $('#viewData').addClass('d-none');
             },
-            error: function(xhr) {
+            error: function (xhr) {
                 alert('Gagal memuat form: ' + xhr.status + "\n" + xhr.responseText);
             },
         });
@@ -86,7 +86,7 @@
         $.ajax({
             url: "<?= site_url('admin/instruktur/form') ?>",
             method: "POST",
-            success: function(response) {
+            success: function (response) {
                 $('#formData').html(response).removeClass('d-none');
                 $('#viewData').addClass('d-none');
 
@@ -98,7 +98,7 @@
                     data: {
                         id: id
                     },
-                    success: function(data) {
+                    success: function (data) {
                         $('#formInput [name=id]').val(data.id);
                         $('#formInput [name=nama_lengkap]').val(data.nama_lengkap);
                         $('#formInput [name=email]').val(data.email);
@@ -110,19 +110,19 @@
                         $('#formInput [name=username]').val(data.username || '');
                         $('#formInput [name=pengalaman]').val(data.pengalaman || '');
                         // Password tidak perlu di-populate (untuk keamanan)
-                        
+
                         // Tampilkan preview foto jika ada
                         if (data.foto) {
                             $('#preview-img').attr('src', '<?= base_url("assets-admin/foto-instruktur/") ?>' + data.foto);
                             $('#preview-foto').show();
                         }
                     },
-                    error: function() {
+                    error: function () {
                         alert('Terjadi kesalahan saat mengambil data untuk diedit');
                     }
                 });
             },
-            error: function(xhr) {
+            error: function (xhr) {
                 alert('Gagal memuat form: ' + xhr.status + "\n" + xhr.responseText);
             },
         });
@@ -148,18 +148,36 @@
 
         let isValid = true;
         let firstInvalidField = null;
-        
+
         $('.is-invalid').removeClass('is-invalid');
         $('.invalid-feedback').remove();
-        
+
         for (const id in requiredFields) {
+
             const fieldElement = $('#' + id);
             const fieldName = requiredFields[id];
 
-            if (!fieldElement.val() || fieldElement.val().trim() === '') {
+            let value = fieldElement.val();
+
+            // Handle null / undefined
+            if (value === null || value === undefined) {
+                value = '';
+            }
+
+            // Convert ke string lalu trim
+            value = value.toString().trim();
+
+            // console.log(id, value); // debug
+
+            if (value === '') {
+
                 isValid = false;
+
                 fieldElement.addClass('is-invalid');
-                fieldElement.after(`<div class="invalid-feedback">${fieldName} tidak boleh kosong.</div>`);
+
+                fieldElement.after(
+                    `<div class="invalid-feedback">${fieldName} tidak boleh kosong.</div>`
+                );
 
                 if (!firstInvalidField) {
                     firstInvalidField = fieldElement;
@@ -191,12 +209,8 @@
             if (result.isConfirmed) {
                 // Gunakan FormData untuk upload file
                 var formData = new FormData($('#formInput')[0]);
-                
-                // Debug: cek data yang dikirim
-                console.log('Method:', method);
-                console.log('ID:', formData.get('id'));
-                console.log('Email:', formData.get('email'));
-                
+
+
                 $.ajax({
                     url: url,
                     type: "POST",
@@ -204,8 +218,7 @@
                     processData: false,
                     contentType: false,
                     dataType: 'JSON',
-                    success: function(data) {
-                        console.log('Response:', data);
+                    success: function (data) {
                         if (data.sukses) {
                             Swal.fire({
                                 icon: 'success',
@@ -221,7 +234,7 @@
                             Swal.fire('Gagal', data.message || 'Email sudah terdaftar.', 'error');
                         }
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
                         Swal.fire('Error', 'Terjadi kesalahan: ' + xhr.status + ' ' + xhr.statusText, 'error');
                     }
                 });
@@ -248,7 +261,7 @@
                         id: id
                     },
                     dataType: "JSON",
-                    success: function(response) {
+                    success: function (response) {
                         if (response.sukses) {
                             Toast.fire({
                                 icon: "success",
@@ -257,7 +270,7 @@
                             $('#viewTable').DataTable().ajax.reload(null, false);
                         }
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
                         alert('Gagal aktivasi: ' + xhr.status + "\n" + xhr.responseText);
                     },
                 });
@@ -284,7 +297,7 @@
                         id: id
                     },
                     dataType: "JSON",
-                    success: function(response) {
+                    success: function (response) {
                         if (response.sukses) {
                             Toast.fire({
                                 icon: "success",
@@ -293,7 +306,7 @@
                             $('#viewTable').DataTable().ajax.reload(null, false);
                         }
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
                         alert('Gagal menonaktifkan: ' + xhr.status + "\n" + xhr.responseText);
                     },
                 });
@@ -320,7 +333,7 @@
                         id: id
                     },
                     dataType: "JSON",
-                    success: function(response) {
+                    success: function (response) {
                         if (response.sukses) {
                             Toast.fire({
                                 icon: "success",
@@ -329,7 +342,7 @@
                             $('#viewTable').DataTable().ajax.reload(null, false);
                         }
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
                         alert('Gagal menghapus: ' + xhr.status + "\n" + xhr.responseText);
                     },
                 });

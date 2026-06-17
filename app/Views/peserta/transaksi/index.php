@@ -51,31 +51,7 @@
                 <div class="menu-inner">
                     <nav>
                         <ul class="metismenu" id="menu">
-                            <li>
-                                <a href="<?= base_url('peserta/dashboard') ?>" aria-expanded="true">
-                                    <i class="ti-home"></i><span>Dashboard</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/paket') ?>" aria-expanded="true">
-                                    <i class="fa fa-shopping-cart"></i><span>Pilih Paket</span>
-                                </a>
-                            </li>
-                            <li class="active">
-                                <a href="<?= base_url('peserta/transaksi') ?>" aria-expanded="true">
-                                    <i class="ti-receipt"></i><span>Transaksi Saya</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/profil') ?>" aria-expanded="true">
-                                    <i class="ti-user"></i><span>Profil Saya</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="<?= base_url('peserta/logout') ?>" aria-expanded="true">
-                                    <i class="ti-power-off"></i><span>Keluar</span>
-                                </a>
-                            </li>
+                            <?= view('peserta/partials/menu', ['active' => 'transaksi']) ?>
                         </ul>
                     </nav>
                 </div>
@@ -289,6 +265,7 @@
             if (hasData) {
                 $('#dataTable').DataTable({
                     "responsive": true,
+                    "retrieve": true,
                     "language": {
                         "lengthMenu": "Tampilkan _MENU_ data per halaman",
                         "zeroRecords": "Data tidak ditemukan",

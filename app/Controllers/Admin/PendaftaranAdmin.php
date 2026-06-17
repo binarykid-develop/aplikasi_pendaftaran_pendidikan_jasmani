@@ -10,7 +10,7 @@ class PendaftaranAdmin extends BaseController
 {
     protected $pendaftaranModel;
     protected $pesertaModel;
-    
+
     public function __construct()
     {
         $this->pendaftaranModel = new PendaftaranModel();
@@ -21,10 +21,10 @@ class PendaftaranAdmin extends BaseController
     public function baru()
     {
         $data = [
-            'title'  => 'Pendaftar Baru',
+            'title' => 'Pendaftar Baru',
             'active' => 'pendaftaran_baru',
         ];
-        
+
         return view('admin/pendaftaran/baru', $data);
     }
 
@@ -32,8 +32,8 @@ class PendaftaranAdmin extends BaseController
     public function getData()
     {
         $res = $this->pendaftaranModel->where('status_verifikasi', 'pending')
-                                      ->orderBy('created_at', 'DESC')
-                                      ->findAll();
+            ->orderBy('created_at', 'DESC')
+            ->findAll();
 
         $nomor = 1;
         $output = [];
@@ -80,10 +80,10 @@ class PendaftaranAdmin extends BaseController
     public function disetujui()
     {
         $data = [
-            'title'  => 'Pendaftar Disetujui',
+            'title' => 'Pendaftar Disetujui',
             'active' => 'pendaftaran_disetujui',
         ];
-        
+
         return view('admin/pendaftaran/disetujui', $data);
     }
 
@@ -91,8 +91,8 @@ class PendaftaranAdmin extends BaseController
     public function getDataDisetujui()
     {
         $res = $this->pendaftaranModel->where('status_verifikasi', 'disetujui')
-                                      ->orderBy('updated_at', 'DESC')
-                                      ->findAll();
+            ->orderBy('updated_at', 'DESC')
+            ->findAll();
 
         $nomor = 1;
         $output = [];
@@ -137,10 +137,10 @@ class PendaftaranAdmin extends BaseController
     public function ditolak()
     {
         $data = [
-            'title'  => 'Pendaftar Ditolak',
+            'title' => 'Pendaftar Ditolak',
             'active' => 'pendaftaran_ditolak',
         ];
-        
+
         return view('admin/pendaftaran/ditolak', $data);
     }
 
@@ -148,8 +148,8 @@ class PendaftaranAdmin extends BaseController
     public function getDataDitolak()
     {
         $res = $this->pendaftaranModel->where('status_verifikasi', 'ditolak')
-                                      ->orderBy('updated_at', 'DESC')
-                                      ->findAll();
+            ->orderBy('updated_at', 'DESC')
+            ->findAll();
 
         $nomor = 1;
         $output = [];
@@ -195,7 +195,7 @@ class PendaftaranAdmin extends BaseController
     {
         $id = $this->request->getPost('id');
         $pendaftaran = $this->pendaftaranModel->find($id);
-        
+
         if (!$pendaftaran) {
             return $this->response->setJSON(['error' => 'Data tidak ditemukan']);
         }
@@ -203,7 +203,7 @@ class PendaftaranAdmin extends BaseController
         $data = [
             'pendaftaran' => $pendaftaran
         ];
-        
+
         return view('admin/pendaftaran/detail_form', $data);
     }
 
@@ -211,17 +211,17 @@ class PendaftaranAdmin extends BaseController
     public function detail($id)
     {
         $pendaftaran = $this->pendaftaranModel->find($id);
-        
+
         if (!$pendaftaran) {
             return redirect()->to('/admin/pendaftaran/baru')->with('error', 'Data tidak ditemukan');
         }
 
         $data = [
-            'title'       => 'Detail Pendaftaran',
-            'active'      => 'pendaftaran_baru',
+            'title' => 'Detail Pendaftaran',
+            'active' => 'pendaftaran_baru',
             'pendaftaran' => $pendaftaran
         ];
-        
+
         return view('admin/pendaftaran/detail', $data);
     }
 
@@ -229,7 +229,7 @@ class PendaftaranAdmin extends BaseController
     public function setujui($id)
     {
         $pendaftaran = $this->pendaftaranModel->find($id);
-        
+
         if (!$pendaftaran) {
             return $this->response->setJSON([
                 'success' => false,
@@ -238,36 +238,55 @@ class PendaftaranAdmin extends BaseController
         }
 
         // Generate username dari email (bagian sebelum @)
-        $username = explode('@', $pendaftaran['email'])[0];
+        $username = $this->generatePesertaUsername($pendaftaran['email'], (int) $id);
         $password = '123456'; // Password default
 
         // Buat akun peserta
         $dataPeserta = [
             'pendaftaran_id' => $id,
-            'username'       => $username,
-            'password'       => $password,
-            'nama_lengkap'   => $pendaftaran['nama_lengkap'],
-            'email'          => $pendaftaran['email'],
-            'no_telepon'     => $pendaftaran['no_telepon'],
-            'tanggal_lahir'  => $pendaftaran['tanggal_lahir'],
-            'jenis_kelamin'  => $pendaftaran['jenis_kelamin'],
-            'alamat'         => $pendaftaran['alamat'],
-            'foto'           => $pendaftaran['foto'],
-            'status'         => 'aktif'
+            'username' => $username,
+            'password' => $password,
+            'nama_lengkap' => $pendaftaran['nama_lengkap'],
+            'email' => $pendaftaran['email'],
+            'no_telepon' => $pendaftaran['no_telepon'],
+            'no_telepon_wali_murid' => $pendaftaran['no_telepon_wali_murid'] ?? null,
+            'tanggal_lahir' => $pendaftaran['tanggal_lahir'],
+            'jenis_kelamin' => $pendaftaran['jenis_kelamin'],
+            'lokasi' => $pendaftaran['lokasi'] ?? null,
+            'alamat' => $pendaftaran['alamat'],
+            'catatan_riwayat_penyakit' => $pendaftaran['catatan_riwayat_penyakit'] ?? null,
+            'foto' => $pendaftaran['foto'],
+            'status' => 'aktif'
         ];
 
         // Simpan data peserta (tanpa hash password, biarkan plain text)
         $this->pesertaModel->skipValidation(false);
         $this->pesertaModel->allowCallbacks(false); // Nonaktifkan callback hashPassword
-        
-        if ($this->pesertaModel->insert($dataPeserta)) {
-            $this->pesertaModel->allowCallbacks(true); // Aktifkan kembali callback
+
+        try {
+            $pesertaInserted = $this->pesertaModel->insert($dataPeserta);
+        } catch (\Throwable $e) {
+            $this->pesertaModel->allowCallbacks(true);
+            log_message('error', 'Gagal membuat akun peserta untuk pendaftaran {id}: {message}', [
+                'id' => $id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Gagal membuat akun peserta: ' . $e->getMessage()
+            ]);
+        }
+
+        $this->pesertaModel->allowCallbacks(true); // Aktifkan kembali callback
+
+        if ($pesertaInserted) {
             // Update status pendaftaran
             $this->pendaftaranModel->updateStatus($id, 'disetujui', 'Pendaftaran disetujui oleh admin');
 
             // Format nomor telepon untuk WhatsApp (hilangkan karakter non-digit)
             $noTelepon = preg_replace('/[^0-9]/', '', $pendaftaran['no_telepon']);
-            
+
             // Jika diawali 0, ganti dengan 62
             if (substr($noTelepon, 0, 1) == '0') {
                 $noTelepon = '62' . substr($noTelepon, 1);
@@ -286,21 +305,58 @@ class PendaftaranAdmin extends BaseController
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'Pendaftaran berhasil disetujui',
-                'wa_url'  => $waUrl
+                'wa_url' => $waUrl
             ]);
         } else {
+            $errors = $this->pesertaModel->errors();
+            $message = !empty($errors)
+                ? 'Gagal membuat akun peserta: ' . implode(', ', $errors)
+                : 'Gagal membuat akun peserta';
+
+            log_message('error', 'Gagal membuat akun peserta untuk pendaftaran {id}: {message}', [
+                'id' => $id,
+                'message' => $message,
+            ]);
+
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Gagal membuat akun peserta'
+                'message' => $message
             ]);
         }
+    }
+
+    private function generatePesertaUsername(string $email, int $pendaftaranId): string
+    {
+        $baseUsername = strtolower(explode('@', $email)[0] ?? '');
+        $baseUsername = preg_replace('/[^a-z0-9_]/', '', $baseUsername) ?: 'peserta';
+
+        if (strlen($baseUsername) < 5) {
+            $baseUsername .= $pendaftaranId;
+        }
+
+        if (strlen($baseUsername) < 5) {
+            $baseUsername = str_pad($baseUsername, 5, '0');
+        }
+
+        $baseUsername = substr($baseUsername, 0, 90);
+        $pesertaTable = db_connect()->table('peserta');
+        $username = $baseUsername;
+        $counter = 1;
+
+        while ($pesertaTable->where('username', $username)->countAllResults() > 0) {
+            $suffix = '_' . $pendaftaranId . ($counter > 1 ? '_' . $counter : '');
+            $username = substr($baseUsername, 0, 100 - strlen($suffix)) . $suffix;
+            $counter++;
+        }
+
+        return $username;
     }
 
     // Tolak pendaftaran
     public function tolak($id)
     {
         $catatan = $this->request->getPost('catatan_admin');
-        
+
         if ($this->pendaftaranModel->updateStatus($id, 'ditolak', $catatan)) {
             return redirect()->to('/admin/pendaftaran/baru')->with('success', 'Pendaftaran berhasil ditolak');
         } else {

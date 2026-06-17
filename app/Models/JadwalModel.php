@@ -25,7 +25,7 @@ class JadwalModel extends Model
         'hari'          => 'required|in_list[Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu]',
         'jam_mulai'     => 'required',
         'jam_selesai'   => 'required',
-        'lokasi'        => 'required|min_length[3]|max_length[255]',
+        'lokasi'        => 'required|in_list[palembang,jambi,bengkulu,bangka_belitung]',
         'instruktur_id' => 'required|integer',
         'status'        => 'required|in_list[aktif,non-aktif]',
     ];
@@ -43,7 +43,7 @@ class JadwalModel extends Model
         ],
         'lokasi' => [
             'required'   => 'Lokasi harus diisi',
-            'min_length' => 'Lokasi minimal 3 karakter',
+            'in_list'    => 'Pilih lokasi yang valid',
         ],
         'instruktur_id' => [
             'required' => 'Instruktur harus dipilih',
@@ -68,5 +68,63 @@ class JadwalModel extends Model
                     ->where('status', 'aktif')
                     ->orderBy('hari', 'ASC')
                     ->findAll();
+    }
+
+    public function getJadwalByLokasiInstruktur(string $lokasi): array
+    {
+        $builder = $this->distinct()
+            ->select('jadwal.*, instruktur.nama_lengkap as nama_instruktur')
+            ->join('instruktur', 'instruktur.id = jadwal.instruktur_id', 'left')
+            ->join('kelas_peserta', 'kelas_peserta.jadwal_id = jadwal.id', 'left')
+            ->join('transaksi', 'transaksi.id = kelas_peserta.transaksi_id', 'left')
+            ->where('jadwal.status', 'aktif');
+
+        $this->applyLokasiFilter($builder, $lokasi, [
+            'instruktur.lokasi_pelatihan',
+            'jadwal.lokasi',
+            'transaksi.lokasi_pelatihan',
+        ]);
+
+        return $builder->orderBy('jadwal.hari', 'ASC')
+            ->orderBy('jadwal.jam_mulai', 'ASC')
+            ->findAll();
+    }
+
+    public function getJadwalForLokasi($jadwalId, string $lokasi): ?array
+    {
+        $builder = $this->distinct()
+            ->select('jadwal.*')
+            ->join('instruktur', 'instruktur.id = jadwal.instruktur_id', 'left')
+            ->join('kelas_peserta', 'kelas_peserta.jadwal_id = jadwal.id', 'left')
+            ->join('transaksi', 'transaksi.id = kelas_peserta.transaksi_id', 'left')
+            ->where('jadwal.id', $jadwalId)
+            ->where('jadwal.status', 'aktif');
+
+        $this->applyLokasiFilter($builder, $lokasi, [
+            'instruktur.lokasi_pelatihan',
+            'jadwal.lokasi',
+            'transaksi.lokasi_pelatihan',
+        ]);
+
+        return $builder->first();
+    }
+
+    private function applyLokasiFilter($builder, string $lokasi, array $columns): void
+    {
+        $normalized = InstrukturModel::normalizeLokasi($lokasi);
+        $escaped = $this->db->escape($normalized);
+
+        $builder->groupStart();
+        foreach ($columns as $index => $column) {
+            $condition = InstrukturModel::lokasiSql($column) . ' = ' . $escaped;
+
+            if ($index === 0) {
+                $builder->where($condition, null, false);
+                continue;
+            }
+
+            $builder->orWhere($condition, null, false);
+        }
+        $builder->groupEnd();
     }
 }

@@ -125,10 +125,15 @@
                         $('#hari').val(result.hari);
                         $('#jam_mulai').val(result.jam_mulai);
                         $('#jam_selesai').val(result.jam_selesai);
-                        $('#lokasi').val(result.lokasi);
+                        $('#lokasi').val((result.lokasi || '').toLowerCase());
                         $('#keterangan').val(result.keterangan);
-                        $('#instruktur_id').val(result.instruktur_id);
                         $('#status').val(result.status);
+
+                        // Filter instruktur sesuai lokasi, lalu set instruktur terpilih
+                        if (typeof filterInstrukturByLokasi === 'function') {
+                            filterInstrukturByLokasi(false);
+                        }
+                        $('#instruktur_id').val(result.instruktur_id);
                     }
                 });
             }

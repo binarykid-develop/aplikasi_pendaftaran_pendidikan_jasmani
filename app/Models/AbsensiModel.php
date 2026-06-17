@@ -65,6 +65,39 @@ class AbsensiModel extends Model
     }
 
     /**
+     * Mendapatkan rekap absensi harian untuk akun peserta yang sedang login.
+     */
+    public function getRekapAbsensiByPeserta($pesertaId, $bulan = null, $tahun = null): array
+    {
+        $builder = $this->select('absensi.*,
+                                  kelas_peserta.id as kelas_peserta_id,
+                                  kelas_peserta.tanggal_bergabung,
+                                  kelas_peserta.tanggal_selesai,
+                                  jadwal.hari,
+                                  jadwal.jam_mulai,
+                                  jadwal.jam_selesai,
+                                  jadwal.lokasi as lokasi_jadwal,
+                                  transaksi.lokasi_pelatihan,
+                                  paket.nama_paket,
+                                  pencatat.nama_lengkap as nama_instruktur')
+            ->join('kelas_peserta', 'kelas_peserta.id = absensi.kelas_peserta_id')
+            ->join('jadwal', 'jadwal.id = kelas_peserta.jadwal_id', 'left')
+            ->join('transaksi', 'transaksi.id = kelas_peserta.transaksi_id', 'left')
+            ->join('paket', 'paket.id = transaksi.paket_id', 'left')
+            ->join('instruktur pencatat', 'pencatat.id = absensi.dicatat_oleh', 'left')
+            ->where('kelas_peserta.peserta_id', $pesertaId);
+
+        if ($bulan && $tahun) {
+            $builder->where('MONTH(absensi.tanggal_absensi)', (int) $bulan)
+                ->where('YEAR(absensi.tanggal_absensi)', (int) $tahun);
+        }
+
+        return $builder->orderBy('absensi.tanggal_absensi', 'DESC')
+            ->orderBy('absensi.waktu_absensi', 'DESC')
+            ->findAll();
+    }
+
+    /**
      * Mendapatkan absensi berdasarkan jadwal dan tanggal
      */
     public function getAbsensiByJadwalAndDate($jadwalId, $tanggal)
@@ -118,6 +151,64 @@ class AbsensiModel extends Model
         }
         
         return $statistik;
+    }
+
+    /**
+     * Mendapatkan statistik kehadiran lintas kelas untuk akun peserta.
+     */
+    public function getStatistikKehadiranByPeserta($pesertaId, $bulan = null, $tahun = null): array
+    {
+        $builder = $this->select('absensi.status_kehadiran, COUNT(*) as jumlah')
+            ->join('kelas_peserta', 'kelas_peserta.id = absensi.kelas_peserta_id')
+            ->where('kelas_peserta.peserta_id', $pesertaId)
+            ->groupBy('absensi.status_kehadiran');
+
+        if ($bulan && $tahun) {
+            $builder->where('MONTH(absensi.tanggal_absensi)', (int) $bulan)
+                ->where('YEAR(absensi.tanggal_absensi)', (int) $tahun);
+        }
+
+        $result = $builder->findAll();
+
+        $statistik = [
+            'hadir' => 0,
+            'izin'  => 0,
+            'sakit' => 0,
+            'alpha' => 0,
+            'total' => 0
+        ];
+
+        foreach ($result as $row) {
+            $status = $row['status_kehadiran'] ?? '';
+            if (!array_key_exists($status, $statistik)) {
+                continue;
+            }
+
+            $statistik[$status] = (int) $row['jumlah'];
+            $statistik['total'] += (int) $row['jumlah'];
+        }
+
+        $statistik['persentase_hadir'] = $statistik['total'] > 0
+            ? round(($statistik['hadir'] / $statistik['total']) * 100, 2)
+            : 0;
+
+        return $statistik;
+    }
+
+    /**
+     * Cek apakah absensi pada tanggal tertentu sudah pernah diinput.
+     * Validasi hanya berdasarkan tanggal_absensi (per instruktur pencatat):
+     * jika tanggal sudah pernah diinput, tidak dapat diinput ulang.
+     */
+    public function isAbsensiSudahDiinput($tanggal, $instrukturId = null): bool
+    {
+        $builder = $this->where('absensi.tanggal_absensi', $tanggal);
+
+        if ($instrukturId !== null) {
+            $builder->where('absensi.dicatat_oleh', $instrukturId);
+        }
+
+        return $builder->countAllResults() > 0;
     }
 
     /**

@@ -20,6 +20,11 @@
                     </div>
                 </div>
                 <div class="card-body">
+                    <?php if (!empty($sudah_absen)): ?>
+                        <div class="alert alert-info">
+                            <i class="ti-lock"></i> Absensi untuk tanggal <strong><?= date('d/m/Y', strtotime($tanggal)) ?></strong> sudah diinput dan tidak dapat diinput ulang. Pilih tanggal lain untuk menginput absensi.
+                        </div>
+                    <?php endif; ?>
                     <form action="<?= base_url('instruktur/absensi/simpan') ?>" method="POST" enctype="multipart/form-data" id="formAbsensi">
                         <?= csrf_field() ?>
                         <input type="hidden" name="jadwal_id" value="<?= esc($jadwal_id) ?>">
@@ -32,7 +37,7 @@
                                 </div>
                             </div>
                             <div class="col-md-6 text-right">
-                                <button type="button" class="btn btn-success mt-4" onclick="tandaiSemuaHadir()">
+                                <button type="button" class="btn btn-success mt-4" onclick="tandaiSemuaHadir()" <?= !empty($sudah_absen) ? 'disabled' : '' ?>>
                                     <i class="ti-check"></i> Tandai Semua Hadir
                                 </button>
                             </div>
@@ -74,7 +79,7 @@
                                                 </td>
                                                 <td>
                                                     <select class="form-control form-control-sm status-kehadiran" 
-                                                            name="absensi[<?= $index ?>][status_kehadiran]" required>
+                                                            name="absensi[<?= $index ?>][status_kehadiran]" <?= !empty($sudah_absen) ? 'disabled' : 'required' ?>>
                                                         <option value="hadir" <?= $peserta['status_kehadiran'] == 'hadir' ? 'selected' : '' ?>>Hadir</option>
                                                         <option value="izin" <?= $peserta['status_kehadiran'] == 'izin' ? 'selected' : '' ?>>Izin</option>
                                                         <option value="sakit" <?= $peserta['status_kehadiran'] == 'sakit' ? 'selected' : '' ?>>Sakit</option>
@@ -84,17 +89,17 @@
                                                 <td>
                                                     <input type="time" class="form-control form-control-sm" 
                                                            name="absensi[<?= $index ?>][waktu_absensi]" 
-                                                           value="<?= esc($peserta['waktu_absensi']) ?>">
+                                                           value="<?= esc($peserta['waktu_absensi']) ?>" <?= !empty($sudah_absen) ? 'disabled' : '' ?>>
                                                 </td>
                                                 <td>
                                                     <textarea class="form-control form-control-sm" rows="2" 
                                                               name="absensi[<?= $index ?>][keterangan]" 
-                                                              placeholder="Catatan..."><?= esc($peserta['keterangan']) ?></textarea>
+                                                              placeholder="Catatan..." <?= !empty($sudah_absen) ? 'disabled' : '' ?>><?= esc($peserta['keterangan']) ?></textarea>
                                                 </td>
                                                 <td>
                                                     <input type="file" class="form-control-file form-control-sm" 
                                                            name="lampiran_<?= esc($peserta['kelas_peserta_id']) ?>" 
-                                                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" <?= !empty($sudah_absen) ? 'disabled' : '' ?>>
                                                     <?php if (!empty($peserta['lampiran'])): ?>
                                                         <small class="text-success"><i class="ti-check"></i> File tersedia</small>
                                                     <?php endif; ?>
@@ -116,7 +121,7 @@
                             </table>
                         </div>
 
-                        <?php if (!empty($absensi_data)): ?>
+                        <?php if (!empty($absensi_data) && empty($sudah_absen)): ?>
                             <div class="row mt-4">
                                 <div class="col-12 text-right">
                                     <button type="submit" class="btn btn-primary">

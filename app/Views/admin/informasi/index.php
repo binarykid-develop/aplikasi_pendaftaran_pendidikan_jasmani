@@ -33,14 +33,14 @@
             <div class="card">
                 <div class="card-body">
                     <h4 class="header-title mb-4">
-                        <i class="fa fa-info-circle"></i> Tentang Aplikasi Pendaftaran Pendidikan Jasmani
+                        <i class="fa fa-info-circle"></i> Tentang Aplikasi Pendaftaran Pelatihan Jasmani
                     </h4>
                     
                     <!-- Overview Section -->
                     <div class="alert alert-primary" role="alert">
                         <h5 class="alert-heading"><i class="fa fa-bullhorn"></i> Selamat Datang!</h5>
                         <p class="mb-0">
-                            Aplikasi Pendaftaran Pendidikan Jasmani adalah sistem manajemen terpadu untuk mengelola 
+                            Aplikasi Pendaftaran Pelatihan Jasmani adalah sistem manajemen terpadu untuk mengelola 
                             program pelatihan olahraga dan kebugaran secara profesional dan terstruktur.
                         </p>
                     </div>
@@ -325,8 +325,8 @@
                                 </p>
                                 <hr>
                                 <p class="mb-0">
-                                    <i class="fa fa-envelope"></i> Email: support@pelatihanjasmani.com<br>
-                                    <i class="fa fa-phone"></i> Telp: (021) 1234-5678
+                                    <i class="fa fa-envelope"></i> Email: puslatjas03@gmail.com<br>
+                                    <i class="fa fa-phone"></i> Telp: (62) 882-8658-2842
                                 </p>
                             </div>
                         </div>

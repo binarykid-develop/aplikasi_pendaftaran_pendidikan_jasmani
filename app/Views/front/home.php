@@ -2,219 +2,240 @@
 
 <?= $this->section('content') ?>
 
-<!-- Hero Section -->
-<section class="hero-section bg-primary text-white py-5">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6 mb-4 mb-lg-0">
-                <h1 class="display-4 fw-bold mb-3">Selamat Datang di</h1>
-                <h2 class="display-5 mb-4">Aplikasi Pendaftaran Pendidikan Jasmani</h2>
-                <p class="lead mb-4">
-                    Bergabunglah dengan program pelatihan pendidikan jasmani terbaik untuk meningkatkan kesehatan, kebugaran, dan kualitas hidup Anda.
-                </p>
-                <div class="d-flex gap-3 flex-wrap">
-                    <a href="<?= base_url('pendaftaran') ?>" class="btn btn-light btn-lg px-4">
-                        <i class="fas fa-user-plus"></i> Daftar Sekarang
-                    </a>
-                    <a href="<?= base_url('front/kontak') ?>" class="btn btn-outline-light btn-lg px-4">
-                        <i class="fas fa-info-circle"></i> Info Lebih Lanjut
-                    </a>
+<?php
+    $heroImage = base_url('assets-front/images/bg-slider.png');
+    $heroSlides = [
+        [
+            'eyebrow' => 'Est. 2019',
+            'eyebrow_icon' => 'fa-bolt',
+            'title' => 'Selamat Datang',
+            'lead' => 'Pusat Latihan Jasmani (PUSLATJAS)  Bimbingan program Latihan* Jasmani untuk persiapan tes : Akedemi kepolisian, Akademi militer, Kedinasan, Bintara TNI/Polri, Tamtama TNI/Polri.',
+            'primary_text' => 'Daftar Sekarang',
+            'primary_icon' => 'fa-user-plus',
+            'primary_url' => base_url('pendaftaran'),
+            'secondary_text' => 'Lihat Paket',
+            'secondary_icon' => 'fa-list-check',
+            'secondary_url' => '#paket',
+            'proof' => [
+                ['value' => '4', 'label' => 'Lokasi latihan'],
+                ['value' => 'Online', 'label' => 'Pendaftaran peserta'],
+                ['value' => 'Admin', 'label' => 'Verifikasi cabang'],
+            ],
+        ],
+        [
+            'eyebrow' => 'Latihan Terarah',
+            'eyebrow_icon' => 'fa-stopwatch',
+            'title' => 'Program Jasmani Terukur',
+            'lead' => 'Peserta mendapatkan alur latihan yang lebih rapi melalui pemilihan lokasi, paket aktif, dan pendampingan instruktur sesuai cabang.',
+            'primary_text' => 'Pilih Lokasi',
+            'primary_icon' => 'fa-location-dot',
+            'primary_url' => base_url('pendaftaran'),
+            'secondary_text' => 'Cara Daftar',
+            'secondary_icon' => 'fa-clipboard-check',
+            'secondary_url' => '#alur',
+            'proof' => [
+                ['value' => 'Paket', 'label' => 'Aktif per lokasi'],
+                ['value' => 'Jadwal', 'label' => 'Latihan tersusun'],
+                ['value' => 'Akun', 'label' => 'Peserta online'],
+            ],
+        ],
+        [
+            'eyebrow' => 'Siap Mulai',
+            'eyebrow_icon' => 'fa-trophy',
+            'title' => 'Daftar Cepat, Latihan Lebih Fokus',
+            'lead' => 'Isi data secara online, tunggu verifikasi admin, lalu gunakan akun peserta untuk memilih paket dan memulai proses latihan.',
+            'primary_text' => 'Mulai Pendaftaran',
+            'primary_icon' => 'fa-file-signature',
+            'primary_url' => base_url('pendaftaran'),
+            'secondary_text' => 'Hubungi Admin',
+            'secondary_icon' => 'fa-headset',
+            'secondary_url' => base_url('front/kontak'),
+            'proof' => [
+                ['value' => 'WA', 'label' => 'Admin cabang'],
+                ['value' => 'Login', 'label' => 'Akses peserta'],
+                ['value' => 'Paket', 'label' => 'Pembayaran terdata'],
+            ],
+        ],
+    ];
+    $locations = [
+        ['name' => 'Palembang', 'slug' => 'palembang'],
+        ['name' => 'Jambi', 'slug' => 'jambi'],
+        ['name' => 'Bengkulu', 'slug' => 'bengkulu'],
+        ['name' => 'Bangka Belitung', 'slug' => 'bangka_belitung'],
+    ];
+    $programHighlights = [
+        [
+            'icon' => 'fa-user-shield',
+            'title' => 'Pendampingan Terarah',
+            'text' => 'Latihan dipandu instruktur dengan target, progres, dan kontrol kehadiran yang jelas.'
+        ],
+        [
+            'icon' => 'fa-location-dot',
+            'title' => 'Lokasi Cabang',
+            'text' => 'Pilih lokasi latihan terdekat agar jadwal, paket, dan admin cabang langsung sesuai.'
+        ],
+        [
+            'icon' => 'fa-clipboard-check',
+            'title' => 'Pendaftaran Online',
+            'text' => 'Data peserta, verifikasi admin, akun login, dan paket latihan dikelola dalam satu sistem.'
+        ],
+    ];
+    $steps = [
+        ['icon' => 'fa-file-signature', 'title' => 'Isi Data', 'text' => 'Lengkapi formulir dan pilih lokasi latihan.'],
+        ['icon' => 'fa-user-check', 'title' => 'Diverifikasi', 'text' => 'Admin cabang memeriksa data pendaftaran.'],
+        ['icon' => 'fa-id-card', 'title' => 'Akun Aktif', 'text' => 'Peserta menerima akses login dan memilih paket.'],
+        ['icon' => 'fa-person-running', 'title' => 'Mulai Latihan', 'text' => 'Latihan berjalan sesuai lokasi dan jadwal.'],
+    ];
+    $selectedLokasi = $selected_lokasi ?? '';
+    $lokasiList = $lokasi_list ?? [];
+    $homeUrl = base_url('/');
+?>
+
+<section id="homeHeroSlider" class="home-hero carousel slide" data-bs-ride="carousel" data-bs-interval="5500">
+    <div class="carousel-indicators home-hero__indicators">
+        <?php foreach ($heroSlides as $index => $slide): ?>
+            <button
+                type="button"
+                data-bs-target="#homeHeroSlider"
+                data-bs-slide-to="<?= $index ?>"
+                class="<?= $index === 0 ? 'active' : '' ?>"
+                aria-current="<?= $index === 0 ? 'true' : 'false' ?>"
+                aria-label="Slide <?= $index + 1 ?>">
+            </button>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="carousel-inner">
+        <?php foreach ($heroSlides as $index => $slide): ?>
+        <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
+            <div class="home-hero__slide" style="--hero-image: url('<?= $heroImage ?>');">
+                <div class="container home-hero__inner">
+                    <div class="home-hero__copy">
+                        <span class="home-eyebrow">
+                            <i class="fas <?= esc($slide['eyebrow_icon']) ?>"></i>
+                            <?= esc($slide['eyebrow']) ?>
+                        </span>
+                        <h1><?= esc($slide['title']) ?></h1>
+                        <p class="home-hero__lead"><?= esc($slide['lead']) ?></p>
+                        <div class="home-hero__actions">
+                            <a href="<?= esc($slide['primary_url']) ?>" class="btn btn-home-primary btn-lg">
+                                <i class="fas <?= esc($slide['primary_icon']) ?>"></i>
+                                <?= esc($slide['primary_text']) ?>
+                            </a>
+                            <a href="<?= esc($slide['secondary_url']) ?>" class="btn btn-home-outline btn-lg">
+                                <i class="fas <?= esc($slide['secondary_icon']) ?>"></i>
+                                <?= esc($slide['secondary_text']) ?>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="home-hero__proof" aria-label="Ringkasan layanan">
+                        <?php foreach ($slide['proof'] as $proof): ?>
+                            <div>
+                                <strong><?= esc($proof['value']) ?></strong>
+                                <span><?= esc($proof['label']) ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-6">
-                <div class="text-center">
-                    <i class="fas fa-running" style="font-size: 15rem; opacity: 0.2;"></i>
-                </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+
+    <button class="carousel-control-prev home-hero__control home-hero__control--prev" type="button" data-bs-target="#homeHeroSlider" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Sebelumnya</span>
+    </button>
+    <button class="carousel-control-next home-hero__control home-hero__control--next" type="button" data-bs-target="#homeHeroSlider" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Berikutnya</span>
+    </button>
+</section>
+
+<section class="home-location-strip" aria-label="Lokasi pelatihan">
+    <div class="container">
+        <div class="home-location-strip__inner">
+            <span class="home-location-strip__label">Lokasi tersedia</span>
+            <div class="home-location-list">
+                <?php foreach ($locations as $location): ?>
+                    <a href="<?= $homeUrl . '?lokasi=' . rawurlencode($location['slug']) ?>#paket" class="home-location-chip">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <?= esc($location['name']) ?>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Features Section -->
-<section class="py-5">
+<section class="home-section">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold mb-3">Mengapa Memilih Kami?</h2>
-            <p class="text-muted">Dapatkan pengalaman pelatihan terbaik dengan fasilitas dan instruktur profesional</p>
+        <div class="home-section-head">
+            <span class="home-section-kicker">Program</span>
+            <h2>Pelatihan yang rapi dari pendaftaran sampai latihan</h2>
+            <p>Calon peserta tidak hanya mengisi formulir. Sistem menghubungkan lokasi, admin, akun peserta, dan paket latihan dalam alur yang lebih tertata.</p>
         </div>
-        
+
         <div class="row g-4">
+            <?php foreach ($programHighlights as $item): ?>
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="card-body">
-                        <div class="icon-box bg-primary text-white rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-user-tie fa-2x"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Instruktur Profesional</h5>
-                        <p class="text-muted">
-                            Dipandu oleh instruktur berpengalaman dan bersertifikat internasional yang siap membimbing Anda.
-                        </p>
+                <article class="home-card home-feature-card">
+                    <div class="home-icon">
+                        <i class="fas <?= esc($item['icon']) ?>"></i>
                     </div>
-                </div>
+                    <h3><?= esc($item['title']) ?></h3>
+                    <p><?= esc($item['text']) ?></p>
+                </article>
             </div>
-            
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="card-body">
-                        <div class="icon-box bg-success text-white rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-dumbbell fa-2x"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Fasilitas Lengkap</h5>
-                        <p class="text-muted">
-                            Peralatan modern dan fasilitas yang nyaman untuk mendukung pelatihan Anda.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="card-body">
-                        <div class="icon-box bg-warning text-white rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-certificate fa-2x"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Sertifikat Resmi</h5>
-                        <p class="text-muted">
-                            Dapatkan sertifikat resmi setelah menyelesaikan program pelatihan.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="card-body">
-                        <div class="icon-box bg-info text-white rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-clock fa-2x"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Jadwal Fleksibel</h5>
-                        <p class="text-muted">
-                            Pilih jadwal yang sesuai dengan aktivitas Anda, tersedia kelas pagi, siang, dan sore.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="card-body">
-                        <div class="icon-box bg-danger text-white rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-users fa-2x"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Kelas Berkualitas</h5>
-                        <p class="text-muted">
-                            Kelas dengan jumlah peserta terbatas untuk memastikan perhatian maksimal dari instruktur.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="card-body">
-                        <div class="icon-box bg-secondary text-white rounded-circle mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-dollar-sign fa-2x"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Harga Terjangkau</h5>
-                        <p class="text-muted">
-                            Berbagai pilihan paket dengan harga yang kompetitif dan terjangkau.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
 
-<!-- Packages Section -->
-<?php if (!empty($paket)): ?>
-<section class="py-5 bg-light">
+<?php if (!empty($paket) || !empty($lokasiList)): ?>
+<section class="home-section home-section--muted" id="paket">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold mb-3">Paket Pelatihan</h2>
-            <p class="text-muted">Pilih paket yang sesuai dengan kebutuhan dan target Anda</p>
+        <div class="home-section-head home-section-head--split">
+            <div>
+                <span class="home-section-kicker">Paket Aktif</span>
+                <h2>Pilih paket sesuai lokasi dan target latihan</h2>
+            </div>
+            <p>Paket yang tampil adalah paket aktif saat ini. Gunakan filter lokasi untuk mempercepat pilihan.</p>
         </div>
-
-        <?php
-            $lokasiList = [];
-            foreach ($paket as $p) {
-                $lok = strtolower($p['lokasi'] ?? '');
-                if ($lok !== '') {
-                    $lokasiList[$lok] = ucwords(str_replace('_', ' ', $lok));
-                }
-            }
-        ?>
 
         <?php if (!empty($lokasiList)): ?>
-        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="paketFilter">
-            <button type="button" class="btn btn-outline-primary btn-sm active" data-filter="all">Semua</button>
+        <div class="home-filter" id="paketFilter" data-home-url="<?= esc($homeUrl, 'attr') ?>" data-filter-url="<?= esc(base_url('paket-filter'), 'attr') ?>">
+            <a href="<?= $homeUrl ?>#paket" class="home-filter__button <?= $selectedLokasi === '' ? 'active' : '' ?>" data-lokasi="">Semua</a>
             <?php foreach ($lokasiList as $lokKey => $lokLabel): ?>
-                <button type="button" class="btn btn-outline-primary btn-sm" data-filter="<?= esc($lokKey) ?>">
+                <a href="<?= $homeUrl . '?lokasi=' . rawurlencode($lokKey) ?>#paket" class="home-filter__button <?= $selectedLokasi === $lokKey ? 'active' : '' ?>" data-lokasi="<?= esc($lokKey, 'attr') ?>">
                     <?= esc($lokLabel) ?>
-                </button>
+                </a>
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
 
-        <div class="row g-4" id="paketList">
-            <?php foreach ($paket as $p): ?>
-            <?php $lokasiKey = strtolower($p['lokasi'] ?? 'umum'); ?>
-            <div class="col-md-6 col-lg-4 paket-item" data-location="<?= esc($lokasiKey) ?>">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body p-4">
-                        <div class="text-center mb-4">
-                            <h3 class="fw-bold text-primary mb-2"><?= esc($p['nama_paket']) ?></h3>
-                            <div class="h2 fw-bold text-dark mb-0">
-                                Rp <?= number_format($p['harga'], 0, ',', '.') ?>
-                            </div>
-                            <?php $durasiLabel = ((int) ($p['durasi_bulan'] ?? 0) > 0) ? esc($p['durasi_bulan']) . ' bulan' : 'Sampai Tes'; ?>
-                            <small class="text-muted">per <?= $durasiLabel ?></small>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <p class="text-muted"><?= esc($p['deskripsi']) ?></p>
-                        </div>
-
-                        <?php if (!empty($p['lokasi'])): ?>
-                        <div class="mb-3 text-center">
-                            <span class="badge bg-info text-dark">
-                                <?= esc(ucwords(str_replace('_', ' ', $p['lokasi']))) ?>
-                            </span>
-                        </div>
-                        <?php endif; ?>
-                        
-                        <ul class="list-unstyled mb-4">
-                            <li class="mb-2">
-                                <i class="fas fa-check-circle text-success me-2"></i>
-                                Durasi: <?= $durasiLabel ?>
-                            </li>
-                            <li class="mb-2">
-                                <i class="fas fa-check-circle text-success me-2"></i>
-                                Instruktur profesional
-                            </li>
-                            <li class="mb-2">
-                                <i class="fas fa-check-circle text-success me-2"></i>
-                                Sertifikat resmi
-                            </li>
-                            <li class="mb-2">
-                                <i class="fas fa-check-circle text-success me-2"></i>
-                                Fasilitas lengkap
-                            </li>
-                        </ul>
-                        
-                        <div class="d-grid">
-                            <a href="<?= base_url('pendaftaran') ?>" class="btn btn-primary">
-                                <i class="fas fa-shopping-cart"></i> Daftar Paket Ini
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <?php endforeach; ?>
+        <div class="home-filter-summary" id="paketFilterSummary" style="<?= $selectedLokasi === '' ? 'display:none;' : '' ?>">
+            <i class="fas fa-filter"></i>
+            Menampilkan paket lokasi <strong id="paketFilterLabel"><?= esc($lokasiList[$selectedLokasi] ?? ucwords(str_replace('_', ' ', $selectedLokasi))) ?></strong>.
+            <a href="<?= $homeUrl ?>#paket" data-lokasi="">Reset filter</a>
         </div>
 
-        <?php if (!empty($pager)): ?>
-        <div class="d-flex justify-content-center mt-4">
+        <div class="row g-4" id="paketList">
+            <?php if ($selectedLokasi !== ''): ?>
+                <?= view('front/_paket_cards', ['paket' => $paket]) ?>
+            <?php else: ?>
+                <div class="col-12">
+                    <div class="home-empty-package" id="paketPlaceholder">
+                        <i class="fas fa-hand-pointer"></i>
+                        Silakan pilih lokasi kota terlebih dahulu untuk menampilkan paket.
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <?php if (!empty($pager) && $selectedLokasi !== ''): ?>
+        <div class="d-flex justify-content-center mt-4" id="paketPager">
             <?= $pager->links('paket', 'bootstrap_full') ?>
         </div>
         <?php endif; ?>
@@ -222,132 +243,145 @@
 </section>
 <?php endif; ?>
 
-<?php if (!empty($paket)): ?>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const filterWrap = document.getElementById('paketFilter');
-    const items = document.querySelectorAll('.paket-item');
-
-    if (!filterWrap) return;
-
-    filterWrap.addEventListener('click', function (e) {
-        const btn = e.target.closest('button[data-filter]');
-        if (!btn) return;
-
-        const filter = btn.getAttribute('data-filter');
-
-        filterWrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        items.forEach(item => {
-            const lokasi = item.getAttribute('data-location');
-            const isMatch = filter === 'all' || lokasi === filter;
-            item.classList.toggle('d-none', !isMatch);
-        });
-    });
-});
-</script>
-<?php endif; ?>
-
-<!-- Stats Section -->
-<section class="py-5 bg-primary text-white">
+<section class="home-section" id="alur">
     <div class="container">
-        <div class="row text-center g-4">
-            <div class="col-md-3 col-6">
-                <div class="stats-item">
-                    <h2 class="display-4 fw-bold mb-2">500+</h2>
-                    <p class="mb-0">Peserta Aktif</p>
+        <div class="home-section-head">
+            <span class="home-section-kicker">Alur Pendaftaran</span>
+            <h2>Empat langkah sederhana menuju program latihan</h2>
+            <p>Alur dibuat singkat agar calon peserta bisa mendaftar, diverifikasi, lalu masuk ke paket latihan tanpa proses manual yang berulang.</p>
+        </div>
+
+        <div class="home-steps">
+            <?php foreach ($steps as $index => $step): ?>
+            <article class="home-step">
+                <span class="home-step__number"><?= $index + 1 ?></span>
+                <div class="home-step__icon">
+                    <i class="fas <?= esc($step['icon']) ?>"></i>
                 </div>
-            </div>
-            <div class="col-md-3 col-6">
-                <div class="stats-item">
-                    <h2 class="display-4 fw-bold mb-2">50+</h2>
-                    <p class="mb-0">Instruktur</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-6">
-                <div class="stats-item">
-                    <h2 class="display-4 fw-bold mb-2">10+</h2>
-                    <p class="mb-0">Program</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-6">
-                <div class="stats-item">
-                    <h2 class="display-4 fw-bold mb-2">5+</h2>
-                    <p class="mb-0">Tahun Pengalaman</p>
-                </div>
-            </div>
+                <h3><?= esc($step['title']) ?></h3>
+                <p><?= esc($step['text']) ?></p>
+            </article>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
 
-<!-- How It Works Section -->
-<section class="py-5">
+<section class="home-cta">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold mb-3">Cara Mendaftar</h2>
-            <p class="text-muted">Proses pendaftaran yang mudah dan cepat</p>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-md-3">
-                <div class="text-center">
-                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
-                        1
-                    </div>
-                    <h5 class="fw-bold mb-2">Daftar Online</h5>
-                    <p class="text-muted">Isi formulir pendaftaran secara online dengan lengkap</p>
-                </div>
+        <div class="home-cta__inner">
+            <div>
+                <span class="home-section-kicker">Siap Bergabung</span>
+                <h2>Mulai pendaftaran dan pilih lokasi latihan terdekat.</h2>
             </div>
-            
-            <div class="col-md-3">
-                <div class="text-center">
-                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
-                        2
-                    </div>
-                    <h5 class="fw-bold mb-2">Verifikasi</h5>
-                    <p class="text-muted">Tim kami akan memverifikasi data pendaftaran Anda</p>
-                </div>
-            </div>
-            
-            <div class="col-md-3">
-                <div class="text-center">
-                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
-                        3
-                    </div>
-                    <h5 class="fw-bold mb-2">Pembayaran</h5>
-                    <p class="text-muted">Lakukan pembayaran sesuai paket yang dipilih</p>
-                </div>
-            </div>
-            
-            <div class="col-md-3">
-                <div class="text-center">
-                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
-                        4
-                    </div>
-                    <h5 class="fw-bold mb-2">Mulai Latihan</h5>
-                    <p class="text-muted">Akun Anda aktif dan siap untuk memulai pelatihan</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="py-5 bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-8 text-white mb-4 mb-lg-0">
-                <h2 class="fw-bold mb-3">Siap Memulai Perjalanan Kebugaran Anda?</h2>
-                <p class="lead mb-0">Daftar sekarang dan dapatkan konsultasi gratis dengan instruktur kami!</p>
-            </div>
-            <div class="col-lg-4 text-lg-end">
-                <a href="<?= base_url('pendaftaran') ?>" class="btn btn-light btn-lg px-5">
-                    <i class="fas fa-user-plus"></i> Daftar Sekarang
+            <div class="home-cta__actions">
+                <a href="<?= base_url('pendaftaran') ?>" class="btn btn-home-primary btn-lg">
+                    <i class="fas fa-user-plus"></i>
+                    Daftar Sekarang
+                </a>
+                <a href="<?= base_url('front/kontak') ?>" class="btn btn-home-light btn-lg">
+                    <i class="fas fa-headset"></i>
+                    Hubungi Admin
                 </a>
             </div>
         </div>
     </div>
 </section>
 
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+(function () {
+    var filter = document.getElementById('paketFilter');
+    if (!filter) {
+        return;
+    }
+
+    var list = document.getElementById('paketList');
+    var summary = document.getElementById('paketFilterSummary');
+    var summaryLabel = document.getElementById('paketFilterLabel');
+    var pager = document.getElementById('paketPager');
+    var homeUrl = filter.getAttribute('data-home-url');
+    var filterUrl = filter.getAttribute('data-filter-url');
+
+    var placeholderHtml = '<div class="col-12">' +
+        '<div class="home-empty-package" id="paketPlaceholder">' +
+        '<i class="fas fa-hand-pointer"></i> Silakan pilih lokasi kota terlebih dahulu untuk menampilkan paket.' +
+        '</div></div>';
+
+    function setActive(lokasi) {
+        filter.querySelectorAll('.home-filter__button').forEach(function (btn) {
+            btn.classList.toggle('active', (btn.getAttribute('data-lokasi') || '') === lokasi);
+        });
+    }
+
+    function showPlaceholder() {
+        if (list) {
+            list.innerHTML = placeholderHtml;
+            list.classList.remove('is-loading');
+        }
+        if (summary) {
+            summary.style.display = 'none';
+        }
+        if (pager) {
+            pager.style.display = 'none';
+        }
+        setActive('');
+        window.history.replaceState({ lokasi: '' }, '', homeUrl + '#paket');
+    }
+
+    function render(lokasi) {
+        if (lokasi === '') {
+            showPlaceholder();
+            return;
+        }
+
+        if (list) {
+            list.classList.add('is-loading');
+        }
+
+        var url = filterUrl + '?lokasi=' + encodeURIComponent(lokasi);
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (list) {
+                    list.innerHTML = data.html;
+                    list.classList.remove('is-loading');
+                }
+                if (summary) {
+                    summary.style.display = '';
+                }
+                if (summaryLabel) {
+                    summaryLabel.textContent = data.label || '';
+                }
+                if (pager) {
+                    pager.style.display = 'none';
+                }
+                setActive(lokasi);
+
+                window.history.replaceState({ lokasi: lokasi }, '', homeUrl + '?lokasi=' + encodeURIComponent(lokasi) + '#paket');
+            })
+            .catch(function () {
+                if (list) {
+                    list.classList.remove('is-loading');
+                }
+            });
+    }
+
+    function handleClick(e) {
+        var trigger = e.target.closest('[data-lokasi]');
+        if (!trigger) {
+            return;
+        }
+        e.preventDefault();
+        render(trigger.getAttribute('data-lokasi') || '');
+    }
+
+    filter.addEventListener('click', handleClick);
+    if (summary) {
+        summary.addEventListener('click', handleClick);
+    }
+})();
+</script>
 <?= $this->endSection() ?>
