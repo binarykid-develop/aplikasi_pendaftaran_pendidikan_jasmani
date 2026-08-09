@@ -29,12 +29,17 @@ class PaketPeserta extends BaseController
         $pesertaModel = new \App\Models\PesertaModel();
         $peserta = $pesertaModel->find(session()->get('peserta_id'));
 
-        // Get daftar lokasi dari paket yang aktif
+        // Get daftar lokasi dari paket yang aktif (hanya paket dalam rentang tanggal)
+        $today = date('Y-m-d');
         $lokasiList = $this->paketModel->select('lokasi')
                                        ->distinct()
                                        ->where('status', 'aktif')
                                        ->where('lokasi IS NOT NULL')
                                        ->where('lokasi !=', '')
+                                       ->where('tanggal_mulai IS NOT NULL', null, false)
+                                       ->where('tanggal_mulai <=', $today)
+                                       ->where('tanggal_selesai IS NOT NULL', null, false)
+                                       ->where('tanggal_selesai >=', $today)
                                        ->orderBy('lokasi', 'ASC')
                                        ->findAll();
 
@@ -59,14 +64,10 @@ class PaketPeserta extends BaseController
         $builder->where('status', 'aktif');
         
         $today = date('Y-m-d');
-        $builder->groupStart()
-                ->where('tanggal_mulai IS NULL', null, false)
-                ->orWhere('tanggal_mulai <=', $today)
-                ->groupEnd();
-        $builder->groupStart()
-                ->where('tanggal_selesai IS NULL', null, false)
-                ->orWhere('tanggal_selesai >=', $today)
-                ->groupEnd();
+        $builder->where('tanggal_mulai IS NOT NULL', null, false)
+                ->where('tanggal_mulai <=', $today)
+                ->where('tanggal_selesai IS NOT NULL', null, false)
+                ->where('tanggal_selesai >=', $today);
         
         // Filter by lokasi jika dipilih
         if (!empty($filterLokasi)) {

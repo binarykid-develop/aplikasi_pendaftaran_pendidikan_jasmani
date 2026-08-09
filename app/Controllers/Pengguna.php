@@ -186,7 +186,7 @@ class Pengguna extends BaseController
 					</div>";
 			$ret .= "<script>
 						function toggleLokasi(level) {
-							if (level === 'admin_cabang') {
+							if (level === 'admin_cabang' || level === 'user') {
 								$('#lokasiRow').show();
 								$('#lokasi').attr('required', true);
 							} else {

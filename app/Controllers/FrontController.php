@@ -93,15 +93,28 @@ class FrontController extends BaseController
 
     private function applyPaketAktifFilter(PaketModel $model, string $today): PaketModel
     {
+        // Tampilkan paket aktif yang sedang berjalan (tanggal dalam rentang),
+        // paket "coming soon" yang tanggal mulainya masih di masa depan,
+        // ATAU paket yang belum mengisi tanggal mulai/selesai.
         return $model->where('status', 'aktif')
-            ->groupStart()
-                ->where('tanggal_mulai IS NULL', null, false)
-                ->orWhere('tanggal_mulai <=', $today)
-            ->groupEnd()
-            ->groupStart()
-                ->where('tanggal_selesai IS NULL', null, false)
-                ->orWhere('tanggal_selesai >=', $today)
-            ->groupEnd();
+                     ->groupStart()
+                         ->groupStart()
+                             ->where('tanggal_mulai IS NOT NULL', null, false)
+                             ->where('tanggal_mulai <=', $today)
+                             ->where('tanggal_selesai IS NOT NULL', null, false)
+                             ->where('tanggal_selesai >=', $today)
+                         ->groupEnd()
+                         ->orGroupStart()
+                             ->where('tanggal_mulai IS NOT NULL', null, false)
+                             ->where('tanggal_mulai >', $today)
+                         ->groupEnd()
+                         ->orGroupStart()
+                             ->where('tanggal_mulai IS NULL', null, false)
+                             ->orWhere('tanggal_mulai', '')
+                             ->orWhere('tanggal_selesai IS NULL', null, false)
+                             ->orWhere('tanggal_selesai', '')
+                         ->groupEnd()
+                     ->groupEnd();
     }
 
     private function normalizeLokasi(?string $lokasi): string

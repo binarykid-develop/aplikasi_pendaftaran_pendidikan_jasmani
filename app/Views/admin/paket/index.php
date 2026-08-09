@@ -61,7 +61,7 @@
                                     <select id="filterStatus" class="form-control">
                                         <option value="">-- Semua Status --</option>
                                         <option value="aktif">Aktif</option>
-                                        <option value="tidak_aktif">Non-Aktif</option>
+                                        <option value="non-aktif">Non-Aktif</option>
                                     </select>
                                 </div>
                             </div>

@@ -6,9 +6,12 @@
         $hargaAsli = (float) ($p['harga'] ?? 0);
         $diskon = (float) ($p['diskon'] ?? 0);
         $hargaFinal = $diskon > 0 ? $hargaAsli - ($hargaAsli * $diskon / 100) : $hargaAsli;
+        $isComingSoon = empty($p['tanggal_mulai'])
+            || empty($p['tanggal_selesai'])
+            || strtotime($p['tanggal_mulai']) > strtotime(date('Y-m-d'));
     ?>
     <div class="col-md-6 col-xl-4 paket-item" data-location="<?= esc($lokasiKey) ?>">
-        <article class="home-card home-package-card">
+        <article class="home-card home-package-card<?= $isComingSoon ? ' home-package-card--soon' : '' ?>">
             <div class="home-package-card__top">
                 <?php if (!empty($p['lokasi'])): ?>
                     <span class="home-location-badge">
@@ -16,7 +19,9 @@
                         <?= esc(ucwords(str_replace('_', ' ', $p['lokasi']))) ?>
                     </span>
                 <?php endif; ?>
-                <?php if ($diskon > 0): ?>
+                <?php if ($isComingSoon): ?>
+                    <span class="home-soon-badge"><i class="fas fa-hourglass-half"></i> Coming Soon</span>
+                <?php elseif ($diskon > 0): ?>
                     <span class="home-discount-badge"><?= esc($diskon) ?>% OFF</span>
                 <?php endif; ?>
             </div>
@@ -38,10 +43,17 @@
                 <li><i class="fas fa-check"></i> Monitoring transaksi dan paket</li>
             </ul>
 
-            <a href="<?= base_url('pendaftaran') ?>" class="btn btn-home-primary w-100">
-                <i class="fas fa-user-plus"></i>
-                Daftar Paket Ini
-            </a>
+            <?php if ($isComingSoon): ?>
+                <button type="button" class="btn btn-home-outline w-100" disabled>
+                    <i class="fas fa-hourglass-half"></i>
+                    Segera Dibuka
+                </button>
+            <?php else: ?>
+                <a href="<?= base_url('pendaftaran') ?>" class="btn btn-home-primary w-100">
+                    <i class="fas fa-user-plus"></i>
+                    Daftar Paket Ini
+                </a>
+            <?php endif; ?>
         </article>
     </div>
     <?php endforeach; ?>

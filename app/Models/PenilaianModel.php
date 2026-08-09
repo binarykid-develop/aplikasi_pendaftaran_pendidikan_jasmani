@@ -261,9 +261,9 @@ class PenilaianModel extends Model
                     ->first();
     }
 
-    public function getPenilaianAdminByStatus(string $status): array
+    public function getPenilaianAdminByStatus(string $status, ?string $lokasi = null): array
     {
-        return $this->select('penilaian.*,
+        $builder = $this->select('penilaian.*,
                              peserta.nama_lengkap as nama_peserta,
                              peserta.email as email_peserta,
                              peserta.jenis_kelamin,
@@ -276,8 +276,18 @@ class PenilaianModel extends Model
             ->join('transaksi', 'transaksi.id = kelas_peserta.transaksi_id', 'left')
             ->join('paket', 'paket.id = transaksi.paket_id', 'left')
             ->join('instruktur', 'instruktur.id = penilaian.dinilai_oleh', 'left')
-            ->where('penilaian.status', $status)
-            ->orderBy('penilaian.updated_at', 'DESC')
+            ->where('penilaian.status', $status);
+
+        if ($lokasi !== null && $lokasi !== '') {
+            $normalized = InstrukturModel::normalizeLokasi($lokasi);
+            $builder->where(
+                InstrukturModel::lokasiSql('transaksi.lokasi_pelatihan') . ' = ' . $this->db->escape($normalized),
+                null,
+                false
+            );
+        }
+
+        return $builder->orderBy('penilaian.updated_at', 'DESC')
             ->findAll();
     }
 

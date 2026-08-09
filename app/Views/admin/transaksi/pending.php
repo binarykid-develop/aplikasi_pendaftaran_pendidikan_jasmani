@@ -75,6 +75,7 @@
                                                         title="Lihat Bukti">
                                                     <i class="ti-image"></i>
                                                 </button>
+                                                <?php if (bisa_kelola_transaksi()): ?>
                                                 <button type="button" class="btn btn-sm btn-success" 
                                                         onclick="verifikasi(<?= $item['id'] ?>, '<?= esc($item['kode_transaksi']) ?>')" 
                                                         title="Verifikasi">
@@ -85,6 +86,7 @@
                                                         title="Tolak">
                                                     <i class="ti-close"></i>
                                                 </button>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

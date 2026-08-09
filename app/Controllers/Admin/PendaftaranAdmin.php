@@ -31,8 +31,9 @@ class PendaftaranAdmin extends BaseController
     // Get data pendaftar baru via AJAX
     public function getData()
     {
-        $res = $this->pendaftaranModel->where('status_verifikasi', 'pending')
-            ->orderBy('created_at', 'DESC')
+        $this->pendaftaranModel->where('status_verifikasi', 'pending');
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $res = $this->pendaftaranModel->orderBy('created_at', 'DESC')
             ->findAll();
 
         $nomor = 1;
@@ -90,8 +91,9 @@ class PendaftaranAdmin extends BaseController
     // Get data pendaftar disetujui via AJAX
     public function getDataDisetujui()
     {
-        $res = $this->pendaftaranModel->where('status_verifikasi', 'disetujui')
-            ->orderBy('updated_at', 'DESC')
+        $this->pendaftaranModel->where('status_verifikasi', 'disetujui');
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $res = $this->pendaftaranModel->orderBy('updated_at', 'DESC')
             ->findAll();
 
         $nomor = 1;
@@ -147,8 +149,9 @@ class PendaftaranAdmin extends BaseController
     // Get data pendaftar ditolak via AJAX
     public function getDataDitolak()
     {
-        $res = $this->pendaftaranModel->where('status_verifikasi', 'ditolak')
-            ->orderBy('updated_at', 'DESC')
+        $this->pendaftaranModel->where('status_verifikasi', 'ditolak');
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $res = $this->pendaftaranModel->orderBy('updated_at', 'DESC')
             ->findAll();
 
         $nomor = 1;

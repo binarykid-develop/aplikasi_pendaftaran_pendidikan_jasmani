@@ -168,7 +168,7 @@
                             Kembali
                         </a>
 
-                        <?php if ($isDraft): ?>
+                        <?php if ($isDraft && bisa_kelola_penilaian()): ?>
                             <form action="<?= base_url('admin/penilaian/finalisasi/' . $penilaian['id']) ?>" method="POST" id="formFinalisasi">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="btn btn-success">

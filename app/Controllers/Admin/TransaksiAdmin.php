@@ -20,7 +20,7 @@ class TransaksiAdmin extends BaseController
         $data = [
             'title'     => 'Transaksi Menunggu Verifikasi',
             'active'    => 'pembayaran_pending',
-            'transaksi' => $this->transaksiModel->getTransaksiByStatus('pending')
+            'transaksi' => $this->transaksiModel->getTransaksiByStatus('pending', scope_lokasi())
         ];
         
         return view('admin/transaksi/pending', $data);
@@ -32,7 +32,7 @@ class TransaksiAdmin extends BaseController
         $data = [
             'title'     => 'Transaksi Lunas',
             'active'    => 'pembayaran_lunas',
-            'transaksi' => $this->transaksiModel->getTransaksiByStatus('lunas')
+            'transaksi' => $this->transaksiModel->getTransaksiByStatus('lunas', scope_lokasi())
         ];
         
         return view('admin/transaksi/lunas', $data);
@@ -44,7 +44,7 @@ class TransaksiAdmin extends BaseController
         $data = [
             'title'     => 'Semua Transaksi',
             'active'    => 'transaksi_semua',
-            'transaksi' => $this->transaksiModel->getTransaksiWithDetails()
+            'transaksi' => $this->transaksiModel->getTransaksiWithDetails(null, scope_lokasi())
         ];
         
         return view('admin/transaksi/semua', $data);
@@ -57,6 +57,11 @@ class TransaksiAdmin extends BaseController
         
         if (!$transaksi) {
             return redirect()->back()->with('error', 'Data tidak ditemukan');
+        }
+
+        // Admin cabang hanya boleh melihat transaksi di lokasinya
+        if (!lokasi_diizinkan($transaksi['lokasi_pelatihan'] ?? '')) {
+            return redirect()->to('/admin/transaksi/pending')->with('error', 'Data tidak ditemukan');
         }
 
         $data = [

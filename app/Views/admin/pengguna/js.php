@@ -104,7 +104,7 @@
                         $('#formInput [name=alamat]').val(data.alamat);
                         
                         // Handle lokasi field visibility based on level
-                        if(data.level === 'admin_cabang') {
+                        if(data.level === 'admin_cabang' || data.level === 'user') {
                             $('#lokasiRow').show();
                             $('#lokasi').attr('required', true);
                             $('#formInput [name=lokasi]').val(data.lokasi);
@@ -144,9 +144,9 @@
             'alamat': 'Alamat'
         };
         
-        // Tambahkan lokasi ke required fields jika level adalah admin_cabang
+        // Tambahkan lokasi ke required fields jika level adalah admin_cabang atau user
         const selectedLevel = $('#level').val();
-        if(selectedLevel === 'admin_cabang') {
+        if(selectedLevel === 'admin_cabang' || selectedLevel === 'user') {
             requiredFields['lokasi'] = 'Lokasi';
         }
 

@@ -9,6 +9,12 @@
                     <h4 class="header-title">Laporan Pembayaran</h4>
                     <p class="text-muted mb-3">Rekap transaksi pembayaran peserta</p>
 
+                    <div class="mb-2">
+                        <a href="<?= base_url('admin/laporan/pembayaran/export') ?>" class="btn btn-success">
+                            <i class="fa fa-file-excel-o"></i> Export Excel
+                        </a>
+                    </div>
+
                     <div class="table-responsive mt-3">
                         <table class="table table-hover table-bordered" id="dataTableLaporanPembayaran">
                             <thead class="thead-light">

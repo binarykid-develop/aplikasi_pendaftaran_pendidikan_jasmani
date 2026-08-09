@@ -113,6 +113,7 @@ class Login extends BaseController
                     'nama' => $user['nama'],
                     'email' => $user['email'],
                     'level' => $user['level'],
+                    'lokasi' => $user['lokasi'] ?? null,
                     'logged_in' => true
                 ];
 

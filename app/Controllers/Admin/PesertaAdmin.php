@@ -17,10 +17,13 @@ class PesertaAdmin extends BaseController
     // Halaman daftar peserta
     public function index()
     {
+        $this->pesertaModel->where('status', 'aktif');
+        apply_lokasi_scope($this->pesertaModel, 'lokasi');
+
         $data = [
             'title'   => 'Data Peserta Aktif',
             'active'  => 'peserta',
-            'peserta' => $this->pesertaModel->getPesertaAktif()
+            'peserta' => $this->pesertaModel->orderBy('nama_lengkap', 'ASC')->findAll()
         ];
         
         return view('admin/peserta/index', $data);

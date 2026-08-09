@@ -52,14 +52,10 @@ class PaketModel extends Model
         $today = date('Y-m-d');
 
         return $this->where('status', 'aktif')
-                    ->groupStart()
-                        ->where('tanggal_mulai IS NULL', null, false)
-                        ->orWhere('tanggal_mulai <=', $today)
-                    ->groupEnd()
-                    ->groupStart()
-                        ->where('tanggal_selesai IS NULL', null, false)
-                        ->orWhere('tanggal_selesai >=', $today)
-                    ->groupEnd()
+                    ->where('tanggal_mulai IS NOT NULL', null, false)
+                    ->where('tanggal_mulai <=', $today)
+                    ->where('tanggal_selesai IS NOT NULL', null, false)
+                    ->where('tanggal_selesai >=', $today)
                     ->orderBy('durasi_bulan', 'ASC')
                     ->findAll();
     }

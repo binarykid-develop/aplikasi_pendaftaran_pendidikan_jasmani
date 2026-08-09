@@ -26,37 +26,74 @@ class Dashboard extends BaseController
 
     public function index()
     {
-        // Statistik untuk admin
+        $lokasi = scope_lokasi();
+
+        // Statistik Pendaftaran (scoped lokasi untuk admin cabang)
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $totalPendaftar = $this->pendaftaranModel->countAllResults();
+
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $pendaftarBaru = $this->pendaftaranModel->countByStatus('pending');
+
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $pendaftarDisetujui = $this->pendaftaranModel->countByStatus('disetujui');
+
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $pendaftarDitolak = $this->pendaftaranModel->countByStatus('ditolak');
+
+        // Statistik Peserta
+        $this->pesertaModel->where('status', 'aktif');
+        apply_lokasi_scope($this->pesertaModel, 'lokasi');
+        $totalPeserta = $this->pesertaModel->countAllResults();
+
+        // Statistik Transaksi
+        apply_lokasi_scope($this->transaksiModel, 'lokasi_pelatihan');
+        $transaksiPending = $this->transaksiModel->countByStatus('pending');
+
+        apply_lokasi_scope($this->transaksiModel, 'lokasi_pelatihan');
+        $transaksiVerifikasi = $this->transaksiModel->countByStatus('menunggu_verifikasi');
+
+        apply_lokasi_scope($this->transaksiModel, 'lokasi_pelatihan');
+        $transaksiLunas = $this->transaksiModel->countByStatus('lunas');
+
+        // Total Pendapatan (scoped)
+        $this->transaksiModel->where('status_pembayaran', 'lunas');
+        apply_lokasi_scope($this->transaksiModel, 'lokasi_pelatihan');
+        $totalPendapatan = $this->transaksiModel->selectSum('total_bayar')
+            ->get()
+            ->getRow()
+            ->total_bayar ?? 0;
+
+        // Pendaftaran terbaru (scoped)
+        apply_lokasi_scope($this->pendaftaranModel, 'lokasi');
+        $pendaftaranTerbaru = $this->pendaftaranModel->orderBy('created_at', 'DESC')
+            ->limit(5)
+            ->find();
+
         $data = [
             'title' => 'Dashboard Admin',
             'active' => 'dashboard',
-            
+
             // Statistik Pendaftaran
-            'total_pendaftar' => $this->pendaftaranModel->countAllResults(),
-            'pendaftar_baru' => $this->pendaftaranModel->countByStatus('pending'),
-            'pendaftar_disetujui' => $this->pendaftaranModel->countByStatus('disetujui'),
-            'pendaftar_ditolak' => $this->pendaftaranModel->countByStatus('ditolak'),
-            
+            'total_pendaftar' => $totalPendaftar,
+            'pendaftar_baru' => $pendaftarBaru,
+            'pendaftar_disetujui' => $pendaftarDisetujui,
+            'pendaftar_ditolak' => $pendaftarDitolak,
+
             // Statistik Peserta
-            'total_peserta' => $this->pesertaModel->where('status', 'aktif')->countAllResults(),
-            
+            'total_peserta' => $totalPeserta,
+
             // Statistik Transaksi
-            'transaksi_pending' => $this->transaksiModel->countByStatus('pending'),
-            'transaksi_verifikasi' => $this->transaksiModel->countByStatus('menunggu_verifikasi'),
-            'transaksi_lunas' => $this->transaksiModel->countByStatus('lunas'),
-            
+            'transaksi_pending' => $transaksiPending,
+            'transaksi_verifikasi' => $transaksiVerifikasi,
+            'transaksi_lunas' => $transaksiLunas,
+
             // Total Pendapatan
-            'total_pendapatan' => $this->transaksiModel->where('status_pembayaran', 'lunas')
-                                                      ->selectSum('total_bayar')
-                                                      ->get()
-                                                      ->getRow()
-                                                      ->total_bayar ?? 0,
-            
+            'total_pendapatan' => $totalPendapatan,
+
             // Data untuk chart
-            'pendaftaran_terbaru' => $this->pendaftaranModel->orderBy('created_at', 'DESC')
-                                                           ->limit(5)
-                                                           ->find(),
-            'transaksi_terbaru' => $this->transaksiModel->getTransaksiWithDetails()
+            'pendaftaran_terbaru' => $pendaftaranTerbaru,
+            'transaksi_terbaru' => $this->transaksiModel->getTransaksiWithDetails(null, $lokasi)
         ];
         
         return view('admin/dashboard', $data);

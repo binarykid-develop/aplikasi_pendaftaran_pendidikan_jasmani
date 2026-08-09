@@ -50,7 +50,10 @@ class PaketAdmin extends BaseController
         if (!empty($filterStatus)) {
             $builder->where('status', $filterStatus);
         }
-        
+
+        // Admin cabang hanya melihat paket di lokasinya
+        apply_lokasi_scope($builder, 'lokasi');
+
         $builder->orderBy('id', 'DESC');
         $res = $builder->get()->getResultArray();
 
@@ -59,6 +62,11 @@ class PaketAdmin extends BaseController
 
         if (count($res) > 0) {
             foreach ($res as $key) {
+                // Coming soon: belum diisi tanggal atau tanggal mulai masih di masa depan
+                $isComingSoon = empty($key['tanggal_mulai'])
+                    || empty($key['tanggal_selesai'])
+                    || strtotime($key['tanggal_mulai']) > strtotime(date('Y-m-d'));
+
                 // Status badge
                 if ($key['status'] == 'aktif') {
                     $status = "<span class='badge badge-success'><i class='fa fa-check-circle'></i> Aktif</span>";
@@ -66,6 +74,10 @@ class PaketAdmin extends BaseController
                 } else {
                     $status = "<span class='badge badge-danger'><i class='fa fa-ban'></i> Non-Aktif</span>";
                     $btnStatus = "<button type='button' class='btn btn-rounded btn-xs btn-success' onclick='_aktifkan(\"{$key['id']}\",\"{$key['nama_paket']}\")'><i class='fa fa-check'></i></button>";
+                }
+
+                if ($isComingSoon) {
+                    $status .= "<br><span class='badge badge-warning mt-1'><i class='fa fa-hourglass-half'></i> Coming Soon</span>";
                 }
 
                 // Hitung harga setelah diskon

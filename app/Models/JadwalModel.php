@@ -53,11 +53,21 @@ class JadwalModel extends Model
     protected $skipValidation       = false;
 
     // Get jadwal with instruktur name
-    public function getJadwalWithInstruktur()
+    public function getJadwalWithInstruktur(?string $lokasi = null)
     {
-        return $this->select('jadwal.*, instruktur.nama_lengkap as nama_instruktur')
-                    ->join('instruktur', 'instruktur.id = jadwal.instruktur_id')
-                    ->orderBy('jadwal.id', 'DESC')
+        $builder = $this->select('jadwal.*, instruktur.nama_lengkap as nama_instruktur')
+                    ->join('instruktur', 'instruktur.id = jadwal.instruktur_id');
+
+        if ($lokasi !== null && $lokasi !== '') {
+            $normalized = InstrukturModel::normalizeLokasi($lokasi);
+            $builder->where(
+                InstrukturModel::lokasiSql('jadwal.lokasi') . ' = ' . $this->db->escape($normalized),
+                null,
+                false
+            );
+        }
+
+        return $builder->orderBy('jadwal.id', 'DESC')
                     ->findAll();
     }
 

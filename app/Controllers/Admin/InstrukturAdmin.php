@@ -25,6 +25,7 @@ class InstrukturAdmin extends BaseController
 
     public function getData()
     {
+        apply_lokasi_scope($this->m_instruktur, 'lokasi_pelatihan');
         $res = $this->m_instruktur->orderBy('id', 'DESC')
             ->findAll();
 

@@ -35,6 +35,7 @@ class Filters extends BaseFilters
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
         'auth'          => \App\Filters\AuthFilter::class,
+        'role'          => \App\Filters\RoleFilter::class,
         'instruktur'    => \App\Filters\InstrukturFilter::class,
         'peserta'       => \App\Filters\PesertaFilter::class,
     ];
@@ -108,5 +109,15 @@ class Filters extends BaseFilters
      */
     public array $filters = [
         'auth' => ['before' => ['admin/*']],
+
+        // Hanya owner & admin pusat: kelola admin, verifikasi/tolak pembayaran,
+        // dan finalisasi penilaian. Admin cabang hanya read-only di area ini.
+        'role:owner,admin_pusat' => ['before' => [
+            'admin/pengguna',
+            'admin/pengguna/*',
+            'admin/transaksi/verifikasi/*',
+            'admin/transaksi/tolak/*',
+            'admin/penilaian/finalisasi/*',
+        ]],
     ];
 }

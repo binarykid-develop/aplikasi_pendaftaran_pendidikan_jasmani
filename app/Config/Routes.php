@@ -33,7 +33,7 @@ $routes->post('admin/pengguna/update_data', 'Pengguna::update_data');
 $routes->post('admin/pengguna/get_edit', 'Pengguna::get_edit');
 
 // Admin - Pendaftaran
-$routes->group('admin/pendaftaran', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/pendaftaran', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('baru', 'PendaftaranAdmin::baru');
     $routes->get('getData', 'PendaftaranAdmin::getData');
     $routes->post('getDetail', 'PendaftaranAdmin::getDetail');
@@ -48,7 +48,7 @@ $routes->group('admin/pendaftaran', ['namespace' => 'App\Controllers\Admin'], fu
 });
 
 // Admin - Paket
-$routes->group('admin/paket', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/paket', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('/', 'PaketAdmin::index');
     $routes->post('getData', 'PaketAdmin::getData');
     $routes->post('form', 'PaketAdmin::form');
@@ -61,7 +61,7 @@ $routes->group('admin/paket', ['namespace' => 'App\Controllers\Admin'], function
 });
 
 // Admin - Transaksi
-$routes->group('admin/transaksi', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/transaksi', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('pending', 'TransaksiAdmin::pending');
     $routes->get('lunas', 'TransaksiAdmin::lunas');
     $routes->get('semua', 'TransaksiAdmin::semua');
@@ -71,14 +71,16 @@ $routes->group('admin/transaksi', ['namespace' => 'App\Controllers\Admin'], func
 });
 
 // Admin - Laporan
-$routes->group('admin/laporan', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/laporan', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('pendaftaran', 'LaporanAdmin::pendaftaran');
     $routes->get('peserta', 'LaporanAdmin::peserta');
     $routes->get('pembayaran', 'LaporanAdmin::pembayaran');
+    $routes->get('pembayaran/export', 'LaporanAdmin::exportPembayaran');
+    $routes->get('absensi', 'LaporanAdmin::LaporanAbsensi');
 });
 
 // Admin - Peserta
-$routes->group('admin/peserta', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/peserta', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('/', 'PesertaAdmin::index');
     $routes->get('detail/(:num)', 'PesertaAdmin::detail/$1');
     $routes->post('nonaktifkan/(:num)', 'PesertaAdmin::nonaktifkan/$1');
@@ -86,7 +88,7 @@ $routes->group('admin/peserta', ['namespace' => 'App\Controllers\Admin'], functi
 });
 
 // Admin - Instruktur
-$routes->group('admin/instruktur', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/instruktur', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('/', 'InstrukturAdmin::index');
     $routes->get('getData', 'InstrukturAdmin::getData');
     $routes->post('form', 'InstrukturAdmin::form');
@@ -107,7 +109,7 @@ $routes->post('/admin/profil/updatePassword', 'Profil::updatePassword');
 $routes->get('/admin/informasi', 'Informasi::index');
 
 // Admin - Galeri
-$routes->group('admin/galeri', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/galeri', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('/', 'GaleriAdmin::index');
     $routes->post('getData', 'GaleriAdmin::getData');
     $routes->post('form', 'GaleriAdmin::form');
@@ -120,7 +122,7 @@ $routes->group('admin/galeri', ['namespace' => 'App\Controllers\Admin'], functio
 });
 
 // Admin - Jadwal
-$routes->group('admin/jadwal', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/jadwal', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('/', 'JadwalAdmin::index');
     $routes->post('getData', 'JadwalAdmin::getData');
     $routes->post('form', 'JadwalAdmin::form');
@@ -133,7 +135,7 @@ $routes->group('admin/jadwal', ['namespace' => 'App\Controllers\Admin'], functio
 });
 
 // Admin - Penilaian Bulanan
-$routes->group('admin/penilaian', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+$routes->group('admin/penilaian', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     $routes->get('/', 'PenilaianAdmin::index');
     $routes->get('final', 'PenilaianAdmin::finalList');
     $routes->get('detail/(:num)', 'PenilaianAdmin::detail/$1');
@@ -156,7 +158,7 @@ $routes->get('/peserta', 'Peserta\DashboardPeserta::index', ['filter' => 'pesert
 $routes->get('/peserta/dashboard', 'Peserta\DashboardPeserta::index', ['filter' => 'peserta']);
 
 // Peserta - Paket (dengan filter)
-$routes->group('peserta/paket', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function($routes) {
+$routes->group('peserta/paket', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function ($routes) {
     $routes->get('/', 'PaketPeserta::index');
     $routes->get('getData', 'PaketPeserta::getData');
     $routes->post('getFormPilih', 'PaketPeserta::getFormPilih');
@@ -164,7 +166,7 @@ $routes->group('peserta/paket', ['namespace' => 'App\Controllers\Peserta', 'filt
 });
 
 // Peserta - Transaksi (dengan filter)
-$routes->group('peserta/transaksi', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function($routes) {
+$routes->group('peserta/transaksi', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function ($routes) {
     $routes->get('/', 'TransaksiPeserta::index');
     $routes->get('bayar/(:num)', 'TransaksiPeserta::bayar/$1');
     $routes->post('uploadBukti/(:num)', 'TransaksiPeserta::uploadBukti/$1');
@@ -172,18 +174,18 @@ $routes->group('peserta/transaksi', ['namespace' => 'App\Controllers\Peserta', '
 });
 
 // Peserta - Rekap Absensi Harian (read-only)
-$routes->group('peserta/absensi', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function($routes) {
+$routes->group('peserta/absensi', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function ($routes) {
     $routes->get('/', 'AbsensiPeserta::index');
 });
 
 // Peserta - Penilaian Bulanan Final (read-only)
-$routes->group('peserta/penilaian', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function($routes) {
+$routes->group('peserta/penilaian', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function ($routes) {
     $routes->get('/', 'PenilaianPeserta::index');
     $routes->get('detail/(:num)', 'PenilaianPeserta::detail/$1');
 });
 
 // Peserta - Profil (dengan filter)
-$routes->group('peserta/profil', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function($routes) {
+$routes->group('peserta/profil', ['namespace' => 'App\Controllers\Peserta', 'filter' => 'peserta'], function ($routes) {
     $routes->get('/', 'ProfilPeserta::index');
     $routes->post('update', 'ProfilPeserta::update');
     $routes->post('updatePassword', 'ProfilPeserta::updatePassword');
@@ -195,7 +197,7 @@ $routes->group('peserta/profil', ['namespace' => 'App\Controllers\Peserta', 'fil
 $routes->get('/instruktur/dashboard', 'Instruktur\Dashboard::index', ['filter' => 'instruktur']);
 
 // Instruktur - Adopsi Peserta
-$routes->group('instruktur/adopsi-peserta', ['namespace' => 'App\Controllers\Instruktur', 'filter' => 'instruktur'], function($routes) {
+$routes->group('instruktur/adopsi-peserta', ['namespace' => 'App\Controllers\Instruktur', 'filter' => 'instruktur'], function ($routes) {
     $routes->get('/', 'AdopsiPeserta::index');
     $routes->get('getData', 'AdopsiPeserta::getData');
     $routes->post('formAdopsi', 'AdopsiPeserta::formAdopsi');
@@ -205,7 +207,7 @@ $routes->group('instruktur/adopsi-peserta', ['namespace' => 'App\Controllers\Ins
 });
 
 // Instruktur - Absensi
-$routes->group('instruktur/absensi', ['namespace' => 'App\Controllers\Instruktur', 'filter' => 'instruktur'], function($routes) {
+$routes->group('instruktur/absensi', ['namespace' => 'App\Controllers\Instruktur', 'filter' => 'instruktur'], function ($routes) {
     $routes->get('/', 'Absensi::index');
     $routes->get('input/(:num)', 'Absensi::input/$1');
     $routes->post('simpan', 'Absensi::simpan');
@@ -215,7 +217,7 @@ $routes->group('instruktur/absensi', ['namespace' => 'App\Controllers\Instruktur
 });
 
 // Instruktur - Penilaian
-$routes->group('instruktur/penilaian', ['namespace' => 'App\Controllers\Instruktur', 'filter' => 'instruktur'], function($routes) {
+$routes->group('instruktur/penilaian', ['namespace' => 'App\Controllers\Instruktur', 'filter' => 'instruktur'], function ($routes) {
     $routes->get('/', 'Penilaian::index');
     $routes->get('pilih-periode/(:num)', 'Penilaian::pilihPeriode/$1');
     $routes->get('input/(:num)', 'Penilaian::input/$1');

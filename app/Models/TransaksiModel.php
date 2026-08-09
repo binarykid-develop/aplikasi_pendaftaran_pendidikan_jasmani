@@ -44,27 +44,49 @@ class TransaksiModel extends Model
     protected $skipValidation       = false;
     protected $cleanValidationRules = true;
 
-    public function getTransaksiWithDetails($id = null)
+    public function getTransaksiWithDetails($id = null, ?string $lokasi = null)
     {
         $builder = $this->select('transaksi.*, peserta.nama_lengkap as nama_peserta, peserta.email, paket.nama_paket, paket.durasi_bulan')
                         ->join('peserta', 'peserta.id = transaksi.peserta_id')
                         ->join('paket', 'paket.id = transaksi.paket_id');
-        
+
         if ($id !== null) {
             return $builder->where('transaksi.id', $id)->first();
         }
-        
+
+        $this->applyLokasiPelatihan($builder, $lokasi);
+
         return $builder->orderBy('transaksi.created_at', 'DESC')->findAll();
     }
 
-    public function getTransaksiByStatus($status)
+    public function getTransaksiByStatus($status, ?string $lokasi = null)
     {
-        return $this->select('transaksi.*, peserta.nama_lengkap as nama_peserta, peserta.email, paket.nama_paket, paket.durasi_bulan')
+        $builder = $this->select('transaksi.*, peserta.nama_lengkap as nama_peserta, peserta.email, paket.nama_paket, paket.durasi_bulan')
                     ->join('peserta', 'peserta.id = transaksi.peserta_id')
                     ->join('paket', 'paket.id = transaksi.paket_id')
-                    ->where('transaksi.status_pembayaran', $status)
-                    ->orderBy('transaksi.created_at', 'DESC')
+                    ->where('transaksi.status_pembayaran', $status);
+
+        $this->applyLokasiPelatihan($builder, $lokasi);
+
+        return $builder->orderBy('transaksi.created_at', 'DESC')
                     ->findAll();
+    }
+
+    /**
+     * Terapkan filter lokasi_pelatihan (dinormalisasi) bila $lokasi tidak null.
+     */
+    private function applyLokasiPelatihan($builder, ?string $lokasi): void
+    {
+        if ($lokasi === null || $lokasi === '') {
+            return;
+        }
+
+        $normalized = InstrukturModel::normalizeLokasi($lokasi);
+        $builder->where(
+            InstrukturModel::lokasiSql('transaksi.lokasi_pelatihan') . ' = ' . $this->db->escape($normalized),
+            null,
+            false
+        );
     }
 
     public function getTransaksiByPeserta($peserta_id)

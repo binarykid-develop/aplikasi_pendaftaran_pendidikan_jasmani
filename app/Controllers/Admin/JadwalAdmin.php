@@ -35,7 +35,7 @@ class JadwalAdmin extends BaseController
 
     public function getData()
     {
-        $res = $this->m_jadwal->getJadwalWithInstruktur();
+        $res = $this->m_jadwal->getJadwalWithInstruktur(scope_lokasi());
 
         $nomor = 1;
         $output = [];

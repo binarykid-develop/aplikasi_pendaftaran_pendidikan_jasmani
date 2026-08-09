@@ -20,7 +20,7 @@ class PenilaianAdmin extends BaseController
             'title' => 'Validasi Penilaian Draft',
             'active' => 'penilaian_draft',
             'status' => 'draft',
-            'penilaian' => $this->penilaianModel->getPenilaianAdminByStatus('draft'),
+            'penilaian' => $this->penilaianModel->getPenilaianAdminByStatus('draft', scope_lokasi()),
         ];
 
         return view('admin/penilaian/index', $data);
@@ -32,7 +32,7 @@ class PenilaianAdmin extends BaseController
             'title' => 'Penilaian Final',
             'active' => 'penilaian_final',
             'status' => 'final',
-            'penilaian' => $this->penilaianModel->getPenilaianAdminByStatus('final'),
+            'penilaian' => $this->penilaianModel->getPenilaianAdminByStatus('final', scope_lokasi()),
         ];
 
         return view('admin/penilaian/index', $data);
@@ -43,6 +43,11 @@ class PenilaianAdmin extends BaseController
         $penilaian = $this->penilaianModel->getPenilaianWithDetails($id);
 
         if (!$penilaian) {
+            return redirect()->to('/admin/penilaian')->with('error', 'Data penilaian tidak ditemukan');
+        }
+
+        // Admin cabang hanya boleh melihat penilaian di lokasinya
+        if (!lokasi_diizinkan($penilaian['lokasi_pelatihan'] ?? '')) {
             return redirect()->to('/admin/penilaian')->with('error', 'Data penilaian tidak ditemukan');
         }
 
